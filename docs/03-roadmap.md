@@ -122,4 +122,4 @@ Ideas from using 0.2.0, for 0.3.0.
 | ~~F7~~ | ~~shell completion for values~~ - done 2026-10-15: `-w`, `-t`, `-f` terms and `mrm open` repo names                                                                                                                                                              |
 | ~~F8~~ | ~~`mrm version` from `go install` says `commit none, built unknown`~~ - done 2026-12-12: the module proxy has neither, so what isn't known is left out: `mrm v0.5.0` |
 | ~~F9~~ | ~~releases by hand~~ - done 2026-10-24: CI on every PR and push, Renovate automerges once CI passes, a weekly Release workflow versions from the CHANGELOG and publishes (README-dev, Releasing) |
-| F10    | remove the deprecated `mrm web` (`webCmd` and `flagWebOpen` in `cmd/web.go`, its test case, the user guide and spec notes) in the release after 0.5.0; CHANGELOG under Removed |
+| ~~F10~~ | ~~remove the deprecated `mrm web` in the release after 0.5.0~~ - done 2026-12-12: `mrm --web` is the only way in |

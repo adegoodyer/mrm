@@ -62,7 +62,7 @@ browser; Ctrl+C stops it.`,
 	// is status. --web is the web UI either way.
 	RunE: func(cmd *cobra.Command, args []string) error {
 		if flagWeb {
-			return runWeb(cmd.Context(), true)
+			return runWeb(cmd.Context())
 		}
 		if flagWebPort != 0 {
 			return errors.New("--port needs --web")

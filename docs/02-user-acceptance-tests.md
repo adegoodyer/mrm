@@ -61,14 +61,14 @@
 
 | ✓   | #   | Criterion                                                                                                                                                                                                                                           |
 | --- | --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| ✅ 2026-10-23 | 3.1 | `mrm web --open` opens the Overview in the browser (Windows browser on WSL) |
+| ✅ 2026-10-23 | 3.1 | `mrm --web` (`mrm web --open` until 0.5.0) opens the Overview in the browser (Windows browser on WSL) |
 | ✅ 2026-10-23 | 3.2 | The Overview shows state counts per workspace, the needs-attention list, work at risk (long groups capped with a "+ N more" filter link) and the filterable table `[A] web.TestOverview` (automated tests pass, 2026-10-23) |
 | ✅ 2026-10-23 | 3.3 | Starting a sync from the web updates rows live over SSE in every open tab; a sync started from the TUI or CLI shows in the top bar while it runs and its results appear when it finishes `[A] web.TestSyncStreamsAndRecords, TestExternalLockShown` |
 | ✅ 2026-10-23 | 3.4 | The Repo page shows branches, stashes, last 20 commits, last sync results and working links to the repo, its PRs and its CI `[A] web.TestRepoPage` (checked 2026-10-23: buttons open the repo, its PRs and its CI; 20 commits on a long repo) |
 | ✅ 2026-10-23 | 3.5 | The Activity page lists past runs from `runs.jsonl` with outcome per repo `[A] web.TestSyncStreamsAndRecords` (automated tests pass, 2026-10-23) |
 | ✅ 2026-10-23 | 3.6 | The Settings page shows the loaded config with secrets hidden, and text size and theme apply at once and stick per browser `[A] web.TestSettingsHidesSecrets` for the config |
 | ✅ 2026-10-23 | 3.7 | Light, dark and system themes; every page at 360, 768 and 1440 px with no horizontal page scroll (checked 2026-10-15 in Chrome at 1440, 768 and 518 px - Chrome's minimum window; below that the same layout applies) (and 2026-10-23 at 360 px in Chrome device mode, light and dark) |
-| ✅ 2026-12-12 | 3.8 | `mrm --web` opens the Overview in the browser, `-f` / `-t` as its filter; `--port` without `--web`, `--web` on another command and `--web --json` are errors; a port in use says the web UI may already be running; `mrm web` still works and says it is deprecated `[A] cmd.TestWebFlag, TestWebFlagErrors` (automated tests pass, 2026-12-12; checked 2026-12-12 in a real browser) |
+| ✅ 2026-12-12 | 3.8 | `mrm --web` opens the Overview in the browser, `-f` / `-t` as its filter; `--port` without `--web`, `--web` on another command and `--web --json` are errors; a port in use says the web UI may already be running; `mrm web`, its name before 0.5.0, is an unknown command `[A] cmd.TestWebFlag, TestWebFlagErrors` (automated tests pass, 2026-12-12; checked 2026-12-12 in a real browser) |
 
 ## 4 - Extras
 

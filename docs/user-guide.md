@@ -438,7 +438,6 @@ Colours come from your terminal's palette, so light and dark themes both work. U
 - It runs until Ctrl+C, so it keeps the terminal, like the interactive view does
 - `-w` limits it to some workspaces; `-f` and `-t` set the Overview's starting filter: `mrm --web -f "is:dirty"`
 - `--port` overrides `web.port`
-- `mrm web`, the name before 0.5.0, still works but is deprecated: the release after 0.5.0 removes it
 
 | Page         | Shows                                                                                                                                                                                           |
 | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
