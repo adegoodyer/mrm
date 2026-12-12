@@ -46,7 +46,7 @@
 <path class="ln" d="M556 150 L590 150 L590 149 L624 149" stroke-width="1.5"/>
 <polygon class="ah" points="624,149 616,144 616,154"/>
 <rect class="card" x="626" y="196" width="230" height="78" rx="8"/>
-<text class="t mono h" x="642" y="226" text-anchor="start">mrm web</text>
+<text class="t mono h" x="642" y="226" text-anchor="start">mrm --web</text>
 <text class="m s" x="642" y="250" text-anchor="start">web UI on 127.0.0.1</text>
 <path class="ln" d="M556 150 L590 150 L590 235 L624 235" stroke-width="1.5"/>
 <polygon class="ah" points="624,235 616,230 616,240"/>

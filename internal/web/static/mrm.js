@@ -32,7 +32,7 @@
       });
       if (!r.ok) toast((await r.text()).trim() || r.statusText, true);
     } catch (e) {
-      toast("mrm web is not reachable - is it still running?", true);
+      toast("the mrm web UI is not reachable - is it still running?", true);
     }
   }
 

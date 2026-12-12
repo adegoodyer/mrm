@@ -53,6 +53,8 @@ var fetchCmd = &cobra.Command{
 
 func init() {
 	syncCmd.Flags().BoolVarP(&flagDryRun, "dry-run", "n", false, "say what would change; change nothing")
+	filterFlags(syncCmd, fetchCmd)
+	jsonFlag(syncCmd, fetchCmd)
 	rootCmd.AddCommand(syncCmd, fetchCmd)
 }
 

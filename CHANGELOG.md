@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `mrm --web` opens the web UI in your browser, as `mrm` on its own opens the interactive view. `-f` and `-t` set the Overview's starting filter (`mrm --web -f "is:dirty"`), and `--port` picks the port. If the port is taken, the message says the web UI may already be running.
+- `mrm --version`, the same as `mrm version`.
+- `mrm browse`, an alias of `mrm open`.
+
+### Changed
+- `-f`, `-t` and `--json` are errors on commands that can't use them, which used to ignore them: `mrm schedule install -t terraform` would have scheduled a sync of every repo. `-f` and `-t` work on `mrm`, `status`, `sync`, `fetch`, `exec` and `prune`; `--json` on `mrm`, `status`, `sync`, `fetch` and `drift`. `--help` and shell completion offer them only there.
+- An unknown subcommand of `mrm config`, `mrm schedule` or `mrm completion` is an error (exit code 1). It used to print the help and exit 0.
+
+### Deprecated
+- `mrm web`: use `mrm --web`. It still works for this release, with a message, and the next one removes it.
+
 ## [0.4.1] - 2026-11-16
 
 ### Changed

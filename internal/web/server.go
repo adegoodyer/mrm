@@ -222,7 +222,7 @@ func (s *Server) checkHost(next http.Handler) http.Handler {
 		okHost := host == "127.0.0.1" || host == "localhost" || host == "::1"
 		okPort := port == "" || port == strconv.Itoa(s.opts.Port)
 		if !okHost || !okPort {
-			http.Error(w, "mrm web only answers on 127.0.0.1", http.StatusForbidden)
+			http.Error(w, "the mrm web UI only answers on 127.0.0.1", http.StatusForbidden)
 			return
 		}
 		next.ServeHTTP(w, r)

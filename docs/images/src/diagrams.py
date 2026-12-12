@@ -99,7 +99,7 @@ def how_it_works(path):
     # Column 3: front ends
     ends = [("mrm status · sync · exec …", "CLI: scripts, cron, --json"),
             ("mrm", "interactive view in the terminal"),
-            ("mrm web", "web UI on 127.0.0.1")]
+            ("mrm --web", "web UI on 127.0.0.1")]
     for i, (cmd, what) in enumerate(ends):
         y = 24 + i * 86
         s.rect(626, y, 230, 78)

@@ -26,9 +26,25 @@ func TestMain(m *testing.M) {
 // exit code.
 func run(t *testing.T, args ...string) (string, int) {
 	t.Helper()
+	out, err := execute(args...)
+	code := 0
+	if err != nil {
+		code = 1
+		var ee *exitError
+		if errors.As(err, &ee) {
+			code = ee.code
+		}
+	}
+	return out, code
+}
+
+// execute is run with the error itself.
+func execute(args ...string) (string, error) {
 	flagWorkspaces, flagTags, flagFilter = nil, nil, ""
 	flagJSON, flagNoColor, flagConfig, flagVerbose = false, false, "", false
 	flagDryRun, flagStatusFetch = false, false
+	flagWeb, flagWebOpen, flagWebPort = false, false, 0
+	flagOpenPR, flagOpenPrint, flagScheduleOn = false, false, ""
 	flagExecYes, flagExecSerial, flagPruneYes, flagPruneDry, flagPruneForce = false, false, false, false, false
 
 	r, w, _ := os.Pipe()
@@ -40,16 +56,7 @@ func run(t *testing.T, args ...string) (string, int) {
 	os.Stdout = stdout
 	var buf bytes.Buffer
 	io.Copy(&buf, r)
-
-	code := 0
-	if err != nil {
-		code = 1
-		var ee *exitError
-		if errors.As(err, &ee) {
-			code = ee.code
-		}
-	}
-	return buf.String(), code
+	return buf.String(), err
 }
 
 func writeConfig(t *testing.T, root string) string {
@@ -140,9 +147,11 @@ func TestOpenPrint(t *testing.T) {
 	dir := f.Clone("app")
 	gittest.Git(t, dir, "remote", "set-url", "origin", "git@bitbucket.org:acme/app.git")
 	cfg := writeConfig(t, filepath.Join(f.Root, "repos"))
-	out, code := run(t, "open", "app", "--pr", "--print", "-c", cfg)
-	if code != 0 || strings.TrimSpace(out) != "https://bitbucket.org/acme/app/pull-requests" {
-		t.Fatalf("exit %d: %q", code, out)
+	for _, name := range []string{"open", "browse"} {
+		out, code := run(t, name, "app", "--pr", "--print", "-c", cfg)
+		if code != 0 || strings.TrimSpace(out) != "https://bitbucket.org/acme/app/pull-requests" {
+			t.Fatalf("%s: exit %d: %q", name, code, out)
+		}
 	}
 }
 
@@ -177,6 +186,8 @@ func TestCompletion(t *testing.T) {
 		{[]string{"status", "-f", "ho"}, "host:"},
 		{[]string{"open", "bil"}, "billing-api"},
 		{[]string{"open", "platform/"}, "platform/billing-api"},
+		{[]string{"browse", "bil"}, "billing-api"},
+		{[]string{"prune", "-t", ""}, "frontend"},
 	}
 	for _, c := range cases {
 		if got := strings.Join(complete(c.args...), ","); got != c.want {
@@ -219,5 +230,78 @@ func TestConfirmWithoutTerminal(t *testing.T) {
 	}
 	if gittest.Head(t, repo, "done") == "" {
 		t.Fatal("prune deleted without confirmation")
+	}
+}
+
+// X.6: a command that would ignore -f, -t or --json rejects it.
+func TestUnusedFlagsRejected(t *testing.T) {
+	f := gittest.New(t)
+	f.Clone("app")
+	cfg := writeConfig(t, filepath.Join(f.Root, "repos"))
+	filters := [][]string{{"-f", "is:clean"}, {"-t", "go"}}
+	json := [][]string{{"--json"}}
+	for _, c := range []struct {
+		cmd      []string
+		rejected [][]string
+	}{
+		{[]string{"drift"}, filters},
+		{[]string{"open", "app", "--print"}, append(filters, json...)},
+		{[]string{"doctor"}, append(filters, json...)},
+		{[]string{"version"}, append(filters, json...)},
+		{[]string{"config", "path"}, append(filters, json...)},
+		{[]string{"schedule", "install", "--on", "daily"}, append(filters, json...)},
+		{[]string{"schedule", "list"}, append(filters, json...)},
+		{[]string{"prune", "--dry-run"}, json},
+		{[]string{"exec", "--yes"}, json},
+	} {
+		for _, flag := range c.rejected {
+			args := append(append([]string{"-c", cfg}, c.cmd...), flag...)
+			if _, err := execute(args...); err == nil || !strings.Contains(err.Error(), "unknown") || !strings.Contains(err.Error(), "flag") {
+				t.Errorf("%v: %v, want an unknown flag error", args[2:], err)
+			}
+		}
+	}
+	// Before the command's name too, and the ones that take them still do.
+	if _, err := execute("-c", cfg, "-f", "is:clean", "drift"); err == nil {
+		t.Error("-f before drift: no error")
+	}
+	for _, args := range [][]string{
+		{"-f", "is:clean", "status", "--no-prs", "--json"},
+		{"-t", "go", "prune", "--dry-run"},
+		{"exec", "-f", "is:clean", "--yes", "--", "true"},
+		{"drift", "--json"},
+		{"fetch", "-t", "go", "--json"},
+	} {
+		if _, err := execute(append([]string{"-c", cfg}, args...)...); err != nil {
+			t.Errorf("%v: %v", args, err)
+		}
+	}
+}
+
+// X.7: an unknown subcommand is an error; the bare group still prints help.
+func TestUnknownSubcommand(t *testing.T) {
+	for _, name := range []string{"config", "schedule", "completion"} {
+		if _, err := execute(name, "bogus"); err == nil || !strings.Contains(err.Error(), `unknown command "bogus" for "mrm `+name+`"`) {
+			t.Errorf("mrm %s bogus: %v", name, err)
+		}
+		if _, err := execute(name); err != nil {
+			t.Errorf("mrm %s: %v", name, err)
+		}
+	}
+}
+
+func TestVersionFlag(t *testing.T) {
+	v, c, d := buildVersion, buildCommit, buildDate
+	SetBuildInfo("v1.2.3", "0123456789abcdef", "2026-01-02")
+	defer func() {
+		SetBuildInfo(v, c, d)
+		rootCmd.Flags().Set("version", "false")
+	}()
+	cmdOut, code := run(t, "version")
+	if code != 0 || !strings.HasPrefix(cmdOut, "mrm v1.2.3 (commit 0123456") {
+		t.Fatalf("mrm version: exit %d: %q", code, cmdOut)
+	}
+	if out, code := run(t, "--version"); code != 0 || out != cmdOut {
+		t.Fatalf("mrm --version: exit %d: %q, want %q", code, out, cmdOut)
 	}
 }

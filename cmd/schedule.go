@@ -136,5 +136,6 @@ func init() {
 		c.Flags().BoolVarP(&flagScheduleYes, "yes", "y", false, "don't ask first")
 	}
 	scheduleCmd.AddCommand(scheduleInstallCmd, scheduleListCmd, scheduleRemoveCmd)
+	groupCmd(scheduleCmd)
 	rootCmd.AddCommand(scheduleCmd)
 }

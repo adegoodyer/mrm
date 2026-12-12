@@ -122,3 +122,4 @@ Ideas from using 0.2.0, for 0.3.0.
 | ~~F7~~ | ~~shell completion for values~~ - done 2026-10-15: `-w`, `-t`, `-f` terms and `mrm open` repo names                                                                                                                                                              |
 | F8     | `mrm version` from `go install` says `commit none, built unknown`: read the commit and date from the build info when ldflags did not set them, or print just the version |
 | ~~F9~~ | ~~releases by hand~~ - done 2026-10-24: CI on every PR and push, Renovate automerges once CI passes, a weekly Release workflow versions from the CHANGELOG and publishes (README-dev, Releasing) |
+| F10    | remove the deprecated `mrm web` (`webCmd` and `flagWebOpen` in `cmd/web.go`, its test case, the user guide and spec notes) in the release after 0.5.0; CHANGELOG under Removed |

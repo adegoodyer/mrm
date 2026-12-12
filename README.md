@@ -44,7 +44,7 @@ git clone https://github.com/adegoodyer/mrm && cd mrm && task install
 Check it worked:
 
 ```bash
-mrm version
+mrm --version
 ```
 
 ## Get Started in Five Minutes
@@ -96,7 +96,7 @@ Anything skipped is listed under **Needs attention** with the reason, and the ex
 
 ```bash
 mrm                 # the interactive view (press ? for keys, q to quit)
-mrm web --open      # the web UI in your browser
+mrm --web           # the web UI in your browser
 ```
 
 That's the daily loop: `mrm`, look, `s` to sync, deal with what needs attention.
@@ -133,7 +133,7 @@ Mark repos with `space` (or a whole group on its header), then `s` to sync or `f
 All the keys are in the [user guide](docs/user-guide.md#the-interactive-view), or press `?`.
 
 ## The Web UI
-`mrm web --open` serves an overview of every repo on this machine only (127.0.0.1, with a new access token each run) and opens it in your browser. Ctrl+C stops it.
+`mrm --web` serves an overview of every repo on this machine only (127.0.0.1, with a new access token each run) and opens it in your browser. Ctrl+C stops it.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/web-overview-dark.png">
@@ -169,16 +169,19 @@ Two one-off steps, which `mrm doctor` checks for you:
 On macOS, run `mrm sync -w work` from launchd or cron instead. More in the [user guide](docs/user-guide.md#scheduled-sync).
 
 ## Commands
-Every command takes `-w <workspace>`, `-t <tag>` and `-f "<filter>"` to choose repos, `--json` for scripts and `--no-color`. `mrm <command> --help` has examples.
+- `-w <workspace>` chooses workspaces; `--no-color` turns colour off
+- `-t <tag>` and `-f "<filter>"` choose repos for `mrm`, `status`, `sync`, `fetch`, `exec` and `prune`
+- `--json` is for scripts: `status`, `sync`, `fetch` and `drift`
+- A command rejects a flag it can't use. `mrm <command> --help` lists its flags, with examples
 
 | Command                              | Does                                                                                               |
 | ------------------------------------ | -------------------------------------------------------------------------------------------------- |
 | `mrm`                                | the interactive view (on a terminal; piped, it prints `mrm status`)                                |
+| `mrm --web`                          | the web UI in your browser; `--port`                                                               |
 | `mrm status`                         | one line per repo; `--fetch` fetches first                                                         |
 | `mrm sync`                           | fetch and fast-forward what is safe to; `--dry-run` says what it would do                          |
 | `mrm fetch`                          | fetch only                                                                                         |
-| `mrm web`                            | the web UI; `--open`, `--port`                                                                     |
-| `mrm open [repo]`                    | the repo on GitHub, GitLab, Bitbucket or Gitea; `--pr`, `--ci`, `--branch`, `--print`              |
+| `mrm open\|browse [repo]`            | the repo on GitHub, GitLab, Bitbucket or Gitea; `--pr`, `--ci`, `--branch`, `--print`              |
 | `mrm exec -- <command>`              | run a command in every repo, in parallel; `--serial` for interactive ones                          |
 | `mrm prune`                          | delete local branches that are already merged, after asking                                        |
 | `mrm drift`                          | config entries with no repo, and repos in your GitHub, GitLab or Bitbucket orgs you haven't cloned |

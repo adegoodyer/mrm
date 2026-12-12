@@ -39,6 +39,8 @@ func init() {
 	statusCmd.Flags().BoolVar(&flagNoForge, "no-prs", false, "skip asking GitHub, GitLab and the rest for open PRs and CI")
 	statusCmd.Flags().BoolVar(&flagNoForge, "no-forge", false, "the name before 0.3.0 for --no-prs")
 	_ = statusCmd.Flags().MarkHidden("no-forge")
+	filterFlags(statusCmd)
+	jsonFlag(statusCmd)
 	rootCmd.AddCommand(statusCmd)
 }
 

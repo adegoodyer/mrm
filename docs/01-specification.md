@@ -60,7 +60,7 @@ Anyone who works across many repositories - dozens for a team's services, more a
                   │                                                                  │
   mrm sync ──────►│  cli (plain / --json) ─┐                                         │
   mrm (TTY) ─────►│  tui (tview/tcell) ────┼──► engine ──► worker pool ──► git -C <repo> ...
-  mrm web ───────►│  web (net/http, htmx,  │      │  events (chan)                    │
+  mrm --web ─────►│  web (net/http, htmx,  │      │  events (chan)                    │
    browser ◄─SSE──│       SSE, go:embed) ──┘      │                                   │
                   │                               ├──► discover (roots, ignore, depth) │
                   │                               ├──► cache    $XDG_CACHE_HOME/mrm    │
@@ -167,23 +167,30 @@ One query language in the CLI (`--filter`), the TUI (`/`) and the web UI (search
 | `-<term>`                                   | negation, e.g. `-tag:archived`                                            |
 
 ## CLI
-Global flags: `-w/--workspace`, `-t/--tag`, `-f/--filter "<query>"`, `--json`, `--no-color` (and `NO_COLOR`), `-c/--config <path>`, `-v/--verbose`.
+Global flags: `-w/--workspace`, `--no-color` (and `NO_COLOR`), `-c/--config <path>`, `-v/--verbose`.
+
+Only on the commands that use them, so none ignores them silently (the rest say "unknown flag"):
+
+- `-t/--tag`, `-f/--filter "<query>"`: `mrm`, `status`, `sync`, `fetch`, `exec`, `prune`
+- `--json`: `mrm`, `status`, `sync`, `fetch`, `drift`
+
+An unknown subcommand is an error with exit code 1.
 
 | Command                                  | Does                                                                                                                                                                                                                      |
 | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `mrm`                                    | the TUI on a terminal, otherwise `mrm status`                                                                                                                                                                             |
+| `mrm --web`                              | serve the web UI and open the browser on it; `--port` (default 7420)                                                                                                                                                      |
 | `mrm status`                             | one line per repo (glyph, name, branch, ahead/behind, flags, age, open PRs and CI problems when [API tokens](#vcs-host-apis) are set); `--json` for scripts; `--fetch` to fetch first; `--no-prs` skips the VCS host APIs |
 | `mrm sync`                               | headless fetch + fast-forward with a live progress line per repo, then the summary; `--dry-run` says what it would do                                                                                                     |
 | `mrm fetch`                              | step 1 of sync only                                                                                                                                                                                                       |
-| `mrm web`                                | serve the web UI; `--open` opens the browser, `--port` (default 7420)                                                                                                                                                     |
-| `mrm open <repo> [--pr\|--ci\|--branch]` | the repo, its PRs, its CI or the current branch in the browser                                                                                                                                                            |
+| `mrm open <repo> [--pr\|--ci\|--branch]` | the repo, its PRs, its CI or the current branch in the browser; `mrm browse` is an alias                                                                                                                                  |
 | `mrm exec -- <cmd>`                      | run a command in every matching repo, in parallel, output prefixed by repo; `--serial` for interactive commands ([Exec](#exec))                                                                                           |
 | `mrm prune`                              | list local branches already merged or with a gone upstream; delete the merged ones after confirmation ([Prune](#prune))                                                                                                   |
 | `mrm drift`                              | exact `repos:` keys that match nothing on disk, and (with an API token) repos in a workspace's `orgs` not cloned anywhere ([Drift](#drift))                                                                               |
 | `mrm schedule install\|list\|remove`     | a systemd user timer for `mrm sync` ([Scheduling](#scheduling))                                                                                                                                                           |
 | `mrm config init\|edit\|path`            | write a commented default, open it in `$EDITOR`, print the paths                                                                                                                                                          |
 | `mrm doctor`                             | git version, config valid, roots exist, repos with no `origin/HEAD`, ssh agent loaded, config permissions, notify and API tokens resolve, systemd user instance                                                           |
-| `mrm version`                            | version, commit, build date                                                                                                                                                                                               |
+| `mrm version`                            | version, commit, build date; also `mrm --version`                                                                                                                                                                         |
 
 Every command that deletes or runs something beyond sync (`prune`, `schedule install|remove`, `exec`) asks first unless `--yes`. Without a terminal to ask on it refuses and says to add `--yes`, so a script never acts by accident. `prune --dry-run` asks nothing.
 
@@ -230,7 +237,7 @@ Every command that deletes or runs something beyond sync (`prune`, `schedule ins
 Colours are the terminal's own ANSI palette on its default background, so light and dark themes both read; tcell drops colour under `NO_COLOR` (or `--no-color`) and bold, dim and reverse still carry the meaning.
 
 ## Web UI
-`mrm web` serves `http://127.0.0.1:7420/?token=<random>`, printed and opened with `--open` (`-w` limits the workspaces, `--port` overrides `web.port`). Go templates, about 150 lines of plain JS, live updates over SSE, hand-written CSS with light/dark/system themes, responsive from 360 px; fonts (Instrument Sans, JetBrains Mono, OFL) embedded so it works offline. Every font size is in `rem`, so one root size scales all text: Small 14 px, Medium 16 px (default), Large 18 px, Extra large 20 px - picked on the Settings page and saved per browser, with `web.text_size` as the default. Mockups: drafted 2026-10-15, text enlarged and the size setting added on review.
+`mrm --web` serves `http://127.0.0.1:7420/?token=<random>`, printed and opened in the browser, until Ctrl+C (`-w` limits the workspaces, `-f` / `-t` set the Overview's starting filter, `--port` overrides `web.port`). A flag on the bare command only, as `mrm` is what opens a UI; `mrm web [--open]` is the deprecated name, removed in the release after 0.5.0. Go templates, about 150 lines of plain JS, live updates over SSE, hand-written CSS with light/dark/system themes, responsive from 360 px; fonts (Instrument Sans, JetBrains Mono, OFL) embedded so it works offline. Every font size is in `rem`, so one root size scales all text: Small 14 px, Medium 16 px (default), Large 18 px, Extra large 20 px - picked on the Settings page and saved per browser, with `web.text_size` as the default. Mockups: drafted 2026-10-15, text enlarged and the size setting added on review.
 
 | Page                | Shows                                                                                                                                                                                     | Actions                                              |
 | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
