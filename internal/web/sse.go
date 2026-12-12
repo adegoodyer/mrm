@@ -80,6 +80,9 @@ func (s *Server) events(w http.ResponseWriter, r *http.Request) {
 		case <-s.ctx.Done():
 			return
 		case msg := <-ch:
+			if s.sessionToken(r) == "" {
+				return // the session ended since
+			}
 			if _, err := w.Write(msg); err != nil {
 				return
 			}

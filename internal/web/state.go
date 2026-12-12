@@ -150,9 +150,9 @@ type sizeVM struct {
 
 var chips = []string{"is:dirty", "is:behind", "is:unpushed", "is:stash", "is:stale-branches", "is:not-default", "is:error"}
 
-func (s *Server) base(page, title string) pageData {
+func (s *Server) base(r *http.Request, page, title string) pageData {
 	return pageData{
-		Page: page, Title: title, Token: s.token,
+		Page: page, Title: title, Token: s.sessionToken(r),
 		TextSize: textSizePX(s.cfg.Web.TextSize),
 		Busy:     s.busyLocked(false),
 	}
@@ -406,7 +406,7 @@ func (s *Server) overview(w http.ResponseWriter, r *http.Request) {
 	}
 	s.mu.Lock()
 	s.rediscoverLocked()
-	d := s.base("overview", "Overview")
+	d := s.base(r, "overview", "Overview")
 	d.Query, d.Chips = q, chips
 	d.WS = s.wsLocked()
 	d.Attention, d.AttentionCount = s.attentionLocked()
@@ -434,7 +434,7 @@ func (s *Server) repoPage(w http.ResponseWriter, r *http.Request) {
 	s.mu.Lock()
 	path, ok := s.byID[id]
 	res := s.results[path]
-	d := s.base("repo", res.Repo.Name)
+	d := s.base(r, "repo", res.Repo.Name)
 	s.mu.Unlock()
 	if !ok {
 		http.Error(w, "no such repo - it may have moved; go back to the overview", http.StatusNotFound)
@@ -498,7 +498,7 @@ func (s *Server) repoPage(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) activity(w http.ResponseWriter, r *http.Request) {
 	s.mu.Lock()
-	d := s.base("activity", "Activity")
+	d := s.base(r, "activity", "Activity")
 	s.mu.Unlock()
 	d.HistPath = paths.Tilde(s.opts.HistPath)
 	for i, run := range store.Runs(s.opts.HistPath, 50) {
@@ -564,7 +564,7 @@ var secretLine = regexp.MustCompile(`(?m)^(\s*[#]?\s*(?:token_cmd|token_env|toke
 
 func (s *Server) settings(w http.ResponseWriter, r *http.Request) {
 	s.mu.Lock()
-	d := s.base("settings", "Settings")
+	d := s.base(r, "settings", "Settings")
 	s.mu.Unlock()
 	d.Sizes = []sizeVM{{"Small", 14}, {"Medium", 16}, {"Large", 18}, {"Extra large", 20}}
 	d.DefaultSize = s.cfg.Web.TextSize

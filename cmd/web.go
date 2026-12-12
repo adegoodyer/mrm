@@ -82,14 +82,18 @@ func runWeb(ctx context.Context, open bool) error {
 	if err != nil {
 		return err
 	}
-	addr := fmt.Sprintf("http://127.0.0.1:%d/?token=%s", port, srv.Token())
-	if q := queryString(); q != "" {
-		addr += "&q=" + url.QueryEscape(q)
+	addr := func(param, value string) string {
+		a := fmt.Sprintf("http://127.0.0.1:%d/?%s=%s", port, param, value)
+		if q := queryString(); q != "" {
+			a += "&q=" + url.QueryEscape(q)
+		}
+		return a
 	}
-	fmt.Println("mrm web UI: " + addr)
+	fmt.Println("mrm web UI: " + addr("token", srv.Token()))
 	fmt.Println("Ctrl+C to stop. The token is new each run; anyone with this address can sync your repos.")
 	if open {
-		if err := browser.Open(a.cfg.BrowserCmd, addr); err != nil {
+		// Never the token: other users can read the opener's command line.
+		if err := browser.Open(a.cfg.BrowserCmd, addr("login", srv.LoginCode())); err != nil {
 			fmt.Fprintln(os.Stderr, a.style.Yellow("warning: ")+err.Error())
 		}
 	}

@@ -11,6 +11,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 	"time"
@@ -364,6 +365,78 @@ func TestSettingsHidesSecrets(t *testing.T) {
 			t.Errorf("settings missing %q", want)
 		}
 	}
+}
+
+var metaToken = regexp.MustCompile(`name="mrm-token" content="([^"]*)"`)
+
+// The address given to the browser's opener carries a one-time code, as
+// other users can read it off the command line. Using it twice ends the
+// session it started; the terminal's token is never in reach.
+func TestLoginCode(t *testing.T) {
+	h := start(t, "")
+	browser := func() *http.Client {
+		jar, _ := cookiejar.New(nil)
+		return &http.Client{Jar: jar, Timeout: 5 * time.Second}
+	}
+	do := func(c *http.Client, method, path, header string) (*http.Response, string) {
+		t.Helper()
+		req, _ := http.NewRequest(method, h.base+path, nil)
+		if header != "" {
+			req.Header.Set(tokenHeader, header)
+		}
+		resp, err := c.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer resp.Body.Close()
+		b, _ := io.ReadAll(resp.Body)
+		return resp, string(b)
+	}
+	status := func(c *http.Client, method, path, header string, want int) string {
+		t.Helper()
+		resp, body := do(c, method, path, header)
+		if resp.StatusCode != want {
+			t.Fatalf("%s %s: %d, want %d", method, path, resp.StatusCode, want)
+		}
+		return body
+	}
+
+	// No code has been made yet, and a wrong one is refused.
+	status(browser(), "GET", "/?login=", "", http.StatusUnauthorized)
+	code := h.srv.LoginCode()
+	status(browser(), "GET", "/?login=wrong", "", http.StatusUnauthorized)
+
+	// An opener checking the address first (wslview) doesn't use it up.
+	status(browser(), "HEAD", "/?login="+code, "", http.StatusOK)
+
+	first := browser()
+	resp, body := do(first, "GET", "/?login="+code+"&q=is:dirty", "")
+	if resp.StatusCode != http.StatusOK || resp.Request.URL.RequestURI() != "/?q=is%3Adirty" {
+		t.Fatalf("login: %d at %s", resp.StatusCode, resp.Request.URL)
+	}
+	m := metaToken.FindStringSubmatch(body)
+	if m == nil || m[1] == "" || m[1] == testToken || m[1] == code {
+		t.Fatalf("page token %q: want this session's own", m)
+	}
+	status(first, "POST", "/api/refresh", m[1], http.StatusAccepted)
+	h.waitIdle()
+
+	// The same browser opening the address again stays logged in.
+	status(first, "GET", "/?login="+code, "", http.StatusOK)
+
+	// Anyone else doing so is refused, and ends the session.
+	status(browser(), "GET", "/?login="+code, "", http.StatusUnauthorized)
+	status(first, "GET", "/", "", http.StatusUnauthorized)
+	status(first, "GET", "/?login="+code, "", http.StatusUnauthorized)
+	status(h.c, "GET", "/", "", http.StatusOK)
+	status(h.c, "POST", "/api/refresh", m[1], http.StatusForbidden)
+
+	// A code nobody used in time is refused.
+	code = h.srv.LoginCode()
+	h.srv.login.mu.Lock()
+	h.srv.login.expires = time.Now().Add(-time.Second)
+	h.srv.login.mu.Unlock()
+	status(browser(), "GET", "/?login="+code, "", http.StatusUnauthorized)
 }
 
 // The page's own assets are served without the token (they hold no data).
