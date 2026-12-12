@@ -190,7 +190,7 @@ An unknown subcommand is an error with exit code 1.
 | `mrm schedule install\|list\|remove`     | a systemd user timer for `mrm sync` ([Scheduling](#scheduling))                                                                                                                                                           |
 | `mrm config init\|edit\|path`            | write a commented default, open it in `$EDITOR`, print the paths                                                                                                                                                          |
 | `mrm doctor`                             | git version, config valid, roots exist, repos with no `origin/HEAD`, ssh agent loaded, config permissions, notify and API tokens resolve, systemd user instance                                                           |
-| `mrm version`                            | version, commit, build date; also `mrm --version`                                                                                                                                                                         |
+| `mrm version`                            | version, and the commit and build date when known (not in a `go install ...@latest` build); also `mrm --version`                                                                                                          |
 
 Every command that deletes or runs something beyond sync (`prune`, `schedule install|remove`, `exec`) asks first unless `--yes`. Without a terminal to ask on it refuses and says to add `--yes`, so a script never acts by accident. `prune --dry-run` asks nothing.
 

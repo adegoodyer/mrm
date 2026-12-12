@@ -79,7 +79,7 @@
 | ✅ 2026-10-23 | 4.3 | `mrm prune` lists merged and upstream-gone branches and deletes only what is confirmed; never the current or default branch; without a terminal it refuses unless `--yes` `[A] engine.TestPrune, cmd.TestConfirmWithoutTerminal` (dry run checked 2026-10-19 on a real tree: 42 merged branches in 22 repos) (automated tests pass, 2026-10-23) |
 | ✅ 2026-10-23 | 4.4 | `mrm drift` lists exact `repos:` keys missing on disk and, with an API token, org repos not cloned, each with a clone command; archived ones only with `--archived` `[A] drift.TestStaleKeys, TestCompareOrg, forgeapi.TestOrgRepos` (checked 2026-10-19 against a real GitHub account: 93 listed, 45 not cloned, 18 archived) (automated tests pass, 2026-10-23) |
 | ✅ 2026-10-23 | 4.5 | `mrm schedule install -w work --on "Mon..Fri 08:30"` creates and enables a user timer; it runs while no terminal is open and catches up after the machine was off; `schedule remove` removes it `[A] schedule.TestInstallListRemove, TestBadCalendar` for the units (checked 2026-10-23 on WSL with a 2-minute timer: ran with no terminal open once linger was on, and caught up after `wsl --shutdown`) |
-| ⬜   | 4.6 | With API tokens configured, open PR count and last CI status show in status, the TUI and the web UI; hosts without a token are never contacted `[A] forgeapi.TestInfoPerForge, TestCache, TestTokens, tui.TestForgeInfo, web.TestForgeInfo` (checked 2026-10-19 on 37 real GitHub repos: 2.4 s)                                        |
+| ✅ 2026-12-12 | 4.6 | With API tokens configured, open PR count and last CI status show in status, the TUI and the web UI; hosts without a token are never contacted `[A] forgeapi.TestInfoPerForge, TestCache, TestTokens, tui.TestForgeInfo, web.TestForgeInfo` (checked 2026-10-19 on 37 real GitHub repos: 2.4 s)                                        |
 
 ## 5 - Polish
 
@@ -99,7 +99,7 @@
 | ✅ 2026-10-23 | 5.12 | `d` asks once, listing the repos and flagging work that exists only here; `y` moves them to the trash (restorable), `n` leaves them; a workspace root is never moved `[A] tui.TestTrash, trash.TestMove` (checked 2026-10-23: the folder landed in the desktop trash with its original path) |
 | ✅ 2026-10-23 | 5.13 | No screen, message or help text says "forge"; the web Repo page says "Open on GitHub" (or Bitbucket...); a config with the old `forge_tokens:` still works and `mrm doctor` suggests `host_tokens:` `[A] config.TestOldHostNames` (checked 2026-10-23: no user-facing string says forge; the Repo page says "Open on GitHub"; a config with `forge_tokens:` loads and `doctor` says to rename it) |
 | ✅ 2026-10-23 | 5.14 | In the web UI, `/` focuses the filter (from another page it goes to the Overview first), `esc` clears it and then leaves it, and `?` opens and closes a list of keys; none of them fire while typing in the filter (checked 2026-10-23 in Chrome) |
-| ⬜ | 5.15 | The Activity page shows everything mrm changed, not only syncs: `d` in the interactive view lists each repo moved to the trash and where it went; `mrm prune` each branch deleted; `mrm exec` the command and ok or failed per repo; `mrm schedule install` / `remove` the timer `[A] tui.TestTrash, web.TestActivityShowsEveryChange` (automated tests pass, 2026-10-24) |
+| ✅ 2026-12-12 | 5.15 | The Activity page shows everything mrm changed, not only syncs: `d` in the interactive view lists each repo moved to the trash and where it went; `mrm prune` each branch deleted; `mrm exec` the command and ok or failed per repo; `mrm schedule install` / `remove` the timer `[A] tui.TestTrash, web.TestActivityShowsEveryChange` (automated tests pass, 2026-10-24) |
 
 ## Cross-Cutting
 
@@ -143,7 +143,7 @@ mrm is done for a phase when every box in that phase and the cross-cutting rows 
 | 1 - core + headless | 1.1 - 1.20 | 20 / 20 | ✅              |
 | 2 - TUI             | 2.1 - 2.10 | 10 / 10 | ✅              |
 | 3 - web UI          | 3.1 - 3.8  | 8 / 8   | ✅              |
-| 4 - extras          | 4.1 - 4.6  | 5 / 6   | ⬜              |
-| 5 - polish          | 5.1 - 5.15 | 14 / 15 | ⬜              |
+| 4 - extras          | 4.1 - 4.6  | 6 / 6   | ✅              |
+| 5 - polish          | 5.1 - 5.15 | 15 / 15 | ✅              |
 | cross-cutting       | X.1 - X.8  | 8 / 8   | ✅              |
 | nasty cases         | N.1 - N.16 | 16 / 16 | ✅              |

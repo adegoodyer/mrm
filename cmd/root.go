@@ -20,8 +20,14 @@ var (
 	flagVerbose    bool
 
 	buildVersion = "dev"
-	buildCommit  = "none"
-	buildDate    = "unknown"
+	buildCommit  = noCommit
+	buildDate    = noDate
+)
+
+// What main.go passes when the ldflags didn't set them.
+const (
+	noCommit = "none"
+	noDate   = "unknown"
 )
 
 // SetBuildInfo injects version metadata from main (GoReleaser ldflags).

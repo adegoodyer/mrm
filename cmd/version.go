@@ -3,6 +3,7 @@ package cmd
 import (
 	"fmt"
 	"runtime/debug"
+	"strings"
 
 	"github.com/spf13/cobra"
 
@@ -26,10 +27,21 @@ var versionCmd = &cobra.Command{
 	},
 }
 
-// versionLine is what mrm version and mrm --version print.
+// versionLine is what mrm version and mrm --version print. `go install
+// ...@latest` builds don't know their commit and date, so those are left out.
 func versionLine() string {
 	v, c, d := buildInfo()
-	return fmt.Sprintf("mrm %s (commit %s, built %s)", v, view.ShortSHA(c), d)
+	var known []string
+	if c != noCommit {
+		known = append(known, "commit "+view.ShortSHA(c))
+	}
+	if d != noDate {
+		known = append(known, "built "+d)
+	}
+	if len(known) == 0 {
+		return "mrm " + v
+	}
+	return fmt.Sprintf("mrm %s (%s)", v, strings.Join(known, ", "))
 }
 
 func buildInfo() (version, commit, date string) {
