@@ -19,6 +19,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Deprecated
 - `mrm web`: use `mrm --web`. It still works for this release, with a message, and the next one removes it.
 
+### Fixed
+- `mrm version` from a `go install` build prints just the version, not `(commit none, built unknown)`.
+
 ## [0.4.1] - 2026-11-16
 
 ### Changed

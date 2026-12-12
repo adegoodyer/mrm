@@ -304,4 +304,16 @@ func TestVersionFlag(t *testing.T) {
 	if out, code := run(t, "--version"); code != 0 || out != cmdOut {
 		t.Fatalf("mrm --version: exit %d: %q, want %q", code, out, cmdOut)
 	}
+
+	// F8: what isn't known is left out.
+	for _, c := range []struct{ commit, date, want string }{
+		{noCommit, noDate, "mrm v1.2.3"},
+		{"0123456789abcdef", noDate, "mrm v1.2.3 (commit 0123456)"},
+		{noCommit, "2026-01-02", "mrm v1.2.3 (built 2026-01-02)"},
+	} {
+		SetBuildInfo("v1.2.3", c.commit, c.date)
+		if got := versionLine(); got != c.want {
+			t.Errorf("commit %s, date %s: %q, want %q", c.commit, c.date, got, c.want)
+		}
+	}
 }
