@@ -75,7 +75,7 @@ First run on a real tree (2026-10-14, read-only `sync --dry-run`): 86 repos acro
 | ✅ 2026-10-19 | 4.3 | `prune` (merged into the remote default branch, or upstream gone; unmerged kept unless `--force`; merged re-checked before each delete; `--dry-run`)                                                     |
 | ✅ 2026-10-19 | 4.4 | `schedule install/list/remove` (systemd user timers, `Persistent=true`, calendar checked with `systemd-analyze`); `doctor` reports the user instance                                                     |
 | ✅ 2026-10-19 | 4.5 | forge clients in `internal/forgeapi` (Q1 closed: not shared): PR count and CI state for GitHub, GitLab, Bitbucket, Gitea in status, TUI and web, cached in `forge.json`; `drift` against config and orgs |
-| ⬜            | 4.6 | release 0.2.0 (done 2026-10-19: tagged, draft release with archives); left: `go install` check on a clean machine; UAT walkthrough                                                                       |
+| ✅ 2026-12-12 | 4.6 | release 0.2.0 (done 2026-10-19: tagged, draft release with archives); `go install` on a clean machine checked 2026-10-23, UAT walked through 2026-12-12                                                  |
 
 ## Phase 5 - Polish
 Ideas from using 0.2.0, for 0.3.0.

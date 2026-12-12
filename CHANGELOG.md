@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - `-f`, `-t` and `--json` are errors on commands that can't use them, which used to ignore them: `mrm schedule install -t terraform` would have scheduled a sync of every repo. `-f` and `-t` work on `mrm`, `status`, `sync`, `fetch`, `exec` and `prune`; `--json` on `mrm`, `status`, `sync`, `fetch` and `drift`. `--help` and shell completion offer them only there.
 - An unknown subcommand of `mrm config`, `mrm schedule` or `mrm completion` is an error (exit code 1). It used to print the help and exit 0.
+- The web UI's colours: panels now stand out from the page. The light theme is a soft grey instead of all white, the dark theme a slate instead of near black, and small text, the filter's hint and warnings have more contrast.
 
 ### Deprecated
 - `mrm web`: use `mrm --web`. It still works for this release, with a message, and the next one removes it.
