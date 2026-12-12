@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-12
+
 ### Added
 - `mrm --web` opens the web UI in your browser, as `mrm` on its own opens the interactive view. `-f` and `-t` set the Overview's starting filter (`mrm --web -f "is:dirty"`), and `--port` picks the port. If the port is taken, the message says the web UI may already be running.
 - `mrm --version`, the same as `mrm version`.
