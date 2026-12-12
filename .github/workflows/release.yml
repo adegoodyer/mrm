@@ -29,7 +29,33 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # never tag a master that does not pass. The tests run dependencies' code, so they get a job of
+  # their own that cannot write to the repo.
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      sha: ${{ steps.commit.outputs.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: master
+          persist-credentials: false
+
+      # before the tests run, so they cannot choose what is released
+      - name: Note the commit
+        id: commit
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+
+      - name: task check
+        run: task check
+
+  # Builds dependencies but never runs their code. The token goes only to the steps that push and
+  # publish, and to mise while it installs the tools.
   release:
+    needs: check
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -37,14 +63,13 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: master
+          ref: ${{ needs.check.outputs.sha }} # what passed, even if master has moved since
           fetch-depth: 0 # tags and history: the last version and the go.mod diff since it
+          persist-credentials: false
 
       - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
-
-      # never tag a master that does not pass
-      - name: task check
-        run: task check
+        with:
+          cache: false # the check job could have written to it
 
       - name: Work out the release, commit and tag
         id: next
@@ -57,12 +82,14 @@ jobs:
           GIT_COMMITTER_EMAIL: 41898283+github-actions[bot]@users.noreply.github.com
         run: python3 .github/scripts/release.py
 
-      # both or neither: a tag without its CHANGELOG commit, or the reverse, never lands
+      # both or neither: a tag without its CHANGELOG commit, or the reverse, never lands. Refused
+      # if master has moved since the check: run it again.
       - name: Push the release commit and tag
         if: steps.next.outputs.version != ''
         env:
           VERSION: ${{ steps.next.outputs.version }}
-        run: git push --atomic origin HEAD:master "v$VERSION"
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: git -c credential.helper='!gh auth git-credential' push --atomic origin HEAD:refs/heads/master "v$VERSION"
 
       - name: Publish the GitHub release
         if: steps.next.outputs.version != ''
