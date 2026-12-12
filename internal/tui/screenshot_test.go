@@ -22,7 +22,7 @@ import (
 //	MRM_SCREENSHOT=<out.json> MRM_CONFIG=<config> MRM_SCREENSHOT_CACHE=<dir>
 //	MRM_SCREENSHOT_KEYS="jj l" MRM_SCREENSHOT_SIZE=100x22 go test ./internal/tui -run Screenshot
 //
-// The cache dir holds the status.json and forge.json to paint from (TestMain
+// The cache dir holds the status.json and hosts.json to paint from (TestMain
 // points XDG at an empty temp dir). MRM_SCREENSHOT_HOME shortens paths to ~,
 // and MRM_SCREENSHOT_HISTORY gives the "synced 4m ago" in the header.
 func TestScreenshot(t *testing.T) {
@@ -55,7 +55,7 @@ func TestScreenshot(t *testing.T) {
 	u, err := newUI(context.Background(), Options{
 		Config: cfg, Engine: engine.New(30*time.Second, 4), Screen: scr, NoRefresh: true,
 		CachePath: filepath.Join(cache, "status.json"), HistPath: hist,
-		Forge: forgeapi.New(cfg, filepath.Join(cache, "forge.json")),
+		Forge: forgeapi.New(cfg, filepath.Join(cache, "hosts.json")),
 	})
 	if err != nil {
 		t.Fatal(err)

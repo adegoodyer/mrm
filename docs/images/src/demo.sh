@@ -101,7 +101,7 @@ YAML
 
 # Forge answers, seeded into mrm's cache: with a 720h forge_cache nothing
 # asks GitHub, and the acme repos don't exist there anyway.
-python3 - "$D/xdg/cache/mrm/forge.json" <<'PY'
+python3 - "$D/xdg/cache/mrm/hosts.json" <<'PY'
 import datetime, json, sys
 now = datetime.datetime.now(datetime.timezone.utc).isoformat()
 info = {"api": {"prs": 2, "ci": "passing"}, "payments": {"prs": 1, "ci": "passing"},
