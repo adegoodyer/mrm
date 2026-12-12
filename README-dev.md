@@ -160,7 +160,8 @@ Web screenshots: build a demo fleet with `bash docs/images/src/demo.sh /tmp/mrm-
 ## Adding a Command
 1. `cmd/<name>.go` with a `cobra.Command`, registered in `init()`.
 2. Use `newApp()` for config + engine and `a.repos(ctx)` for the selected, filtered repos.
-3. Return `&exitError{code: 2}` when repos need attention; plain errors exit 1.
-4. Add it to the CLI table in the spec and a UAT row.
-5. Add it to the commands table in the README and a section in the [user guide](docs/user-guide.md).
-6. Note it under `[Unreleased]` in `CHANGELOG.md`.
+3. `-f`, `-t` and `--json` aren't global: `filterFlags(cmd)` if it uses `a.repos(ctx)`, `jsonFlag(cmd)` if it has JSON output. `groupCmd(cmd)` for one that only holds subcommands.
+4. Return `&exitError{code: 2}` when repos need attention; plain errors exit 1.
+5. Add it to the CLI table in the spec and a UAT row.
+6. Add it to the commands table in the README and a section in the [user guide](docs/user-guide.md).
+7. Note it under `[Unreleased]` in `CHANGELOG.md`.

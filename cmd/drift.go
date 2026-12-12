@@ -44,6 +44,7 @@ mrm only reports: it never clones. Exit code 2 when there is drift.`,
 
 func init() {
 	driftCmd.Flags().BoolVar(&flagDriftArchived, "archived", false, "also list archived org repos that aren't cloned")
+	jsonFlag(driftCmd)
 	rootCmd.AddCommand(driftCmd)
 }
 

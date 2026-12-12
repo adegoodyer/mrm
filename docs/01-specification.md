@@ -167,7 +167,14 @@ One query language in the CLI (`--filter`), the TUI (`/`) and the web UI (search
 | `-<term>`                                   | negation, e.g. `-tag:archived`                                            |
 
 ## CLI
-Global flags: `-w/--workspace`, `-t/--tag`, `-f/--filter "<query>"`, `--json`, `--no-color` (and `NO_COLOR`), `-c/--config <path>`, `-v/--verbose`.
+Global flags: `-w/--workspace`, `--no-color` (and `NO_COLOR`), `-c/--config <path>`, `-v/--verbose`.
+
+Only on the commands that use them, so none ignores them silently (the rest say "unknown flag"):
+
+- `-t/--tag`, `-f/--filter "<query>"`: `mrm`, `status`, `sync`, `fetch`, `exec`, `prune`
+- `--json`: `mrm`, `status`, `sync`, `fetch`, `drift`
+
+An unknown subcommand is an error with exit code 1.
 
 | Command                                  | Does                                                                                                                                                                                                                      |
 | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -176,14 +183,14 @@ Global flags: `-w/--workspace`, `-t/--tag`, `-f/--filter "<query>"`, `--json`, `
 | `mrm status`                             | one line per repo (glyph, name, branch, ahead/behind, flags, age, open PRs and CI problems when [API tokens](#vcs-host-apis) are set); `--json` for scripts; `--fetch` to fetch first; `--no-prs` skips the VCS host APIs |
 | `mrm sync`                               | headless fetch + fast-forward with a live progress line per repo, then the summary; `--dry-run` says what it would do                                                                                                     |
 | `mrm fetch`                              | step 1 of sync only                                                                                                                                                                                                       |
-| `mrm open <repo> [--pr\|--ci\|--branch]` | the repo, its PRs, its CI or the current branch in the browser                                                                                                                                                            |
+| `mrm open <repo> [--pr\|--ci\|--branch]` | the repo, its PRs, its CI or the current branch in the browser; `mrm browse` is an alias                                                                                                                                  |
 | `mrm exec -- <cmd>`                      | run a command in every matching repo, in parallel, output prefixed by repo; `--serial` for interactive commands ([Exec](#exec))                                                                                           |
 | `mrm prune`                              | list local branches already merged or with a gone upstream; delete the merged ones after confirmation ([Prune](#prune))                                                                                                   |
 | `mrm drift`                              | exact `repos:` keys that match nothing on disk, and (with an API token) repos in a workspace's `orgs` not cloned anywhere ([Drift](#drift))                                                                               |
 | `mrm schedule install\|list\|remove`     | a systemd user timer for `mrm sync` ([Scheduling](#scheduling))                                                                                                                                                           |
 | `mrm config init\|edit\|path`            | write a commented default, open it in `$EDITOR`, print the paths                                                                                                                                                          |
 | `mrm doctor`                             | git version, config valid, roots exist, repos with no `origin/HEAD`, ssh agent loaded, config permissions, notify and API tokens resolve, systemd user instance                                                           |
-| `mrm version`                            | version, commit, build date                                                                                                                                                                                               |
+| `mrm version`                            | version, commit, build date; also `mrm --version`                                                                                                                                                                         |
 
 Every command that deletes or runs something beyond sync (`prune`, `schedule install|remove`, `exec`) asks first unless `--yes`. Without a terminal to ask on it refuses and says to add `--yes`, so a script never acts by accident. `prune --dry-run` asks nothing.
 

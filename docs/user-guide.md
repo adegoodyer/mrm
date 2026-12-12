@@ -384,6 +384,8 @@ mrm status -f "is:not-default group:services"
 
 `-w work` and `-t terraform` are shortcuts for `ws:work` and `tag:terraform`.
 
+`-f` and `-t` work on `mrm` (and `mrm --web`), `status`, `sync`, `fetch`, `exec` and `prune`. Other commands reject them: a schedule, say, syncs whole workspaces (`-w`).
+
 ## The Interactive View
 `mrm` on a terminal opens it (`mrm -w work -f is:dirty` starts on a workspace and filter). Piped, or with `--json`, `mrm` prints `mrm status` instead. It opens at once from the cache, then reads every repo again in the background; with `tui.fetch_on_start: true` it fetches too. It reopens where you left it - the same workspace, collapsed groups and detail pane, kept in `~/.local/state/mrm/tui.json` - unless `-w` picks a workspace.
 
@@ -461,6 +463,8 @@ mrm open api --ci         # actions or pipelines
 mrm open --branch         # the current branch of the repo you're in
 mrm open api --print      # print the URL instead
 ```
+
+`mrm browse` is the same command, for hands used to `gh browse`.
 
 GitHub, GitLab, Bitbucket and Gitea/Codeberg are recognised by host; map self-hosted ones under `hosts:`. URLs open with `browser_cmd`, else `wslview` on WSL, else `xdg-open` or `open`.
 
@@ -592,7 +596,7 @@ notify:
 The message has the counts, then each repo that needs attention with its reason; on Gotify it is sent at a higher priority when something does. The interactive view and the web UI don't notify - you're looking at them.
 
 ## Scripting
-Everything works without a terminal. Colour turns off when output isn't a terminal, and `--json` gives one object per repo with every status field, its flags, its last outcome and PR and CI info:
+Everything works without a terminal. Colour turns off when output isn't a terminal, and `--json` gives one object per repo with every status field, its flags, its last outcome and PR and CI info. It works on `status`, `sync`, `fetch` and `drift` (which lists stale config keys and repos not cloned instead); other commands reject it:
 
 ```bash
 mrm status --json | jq -r '.[] | select(.state == "behind") | .name'
@@ -600,7 +604,7 @@ mrm status --json -f is:unpushed | jq -r '.[] | "\(.name)\t\(.status.unpushed)"'
 mrm sync --json -w work > last-sync.json
 ```
 
-Exit codes are the same for every command: `0` all good, `2` some repos need attention (or there is drift), `1` mrm itself failed. Commands that delete or run things (`prune`, `exec`, `schedule`) refuse without a terminal unless you pass `--yes`, so a script can't act by accident.
+Exit codes are the same for every command: `0` all good, `2` some repos need attention (or there is drift), `1` mrm itself failed, or the command line was wrong (an unknown command or flag, say). Commands that delete or run things (`prune`, `exec`, `schedule`) refuse without a terminal unless you pass `--yes`, so a script can't act by accident.
 
 ## Shell Completion
 `mrm completion <shell>` prints a completion script. Commands and flags complete, and so do their values: workspaces after `-w`, tags after `-t`, filter terms after `-f` (`is:<Tab>` lists every state and flag), and repo names for `mrm open`.

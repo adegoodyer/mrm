@@ -110,6 +110,9 @@
 | ✅ 2026-10-23 | X.3 | The web UI is not reachable from another machine on the LAN (checked 2026-10-23: listening on 127.0.0.1:7420 only; the LAN address refuses the connection) |
 | ✅ 2026-10-23 | X.4 | `task check` (fmt, vet, race tests) is clean; release binaries for linux/darwin amd64/arm64 build (checked 2026-10-23: `task check` clean; `task release:snapshot` built all four archives) |
 | ✅ 2026-10-23 | X.5 | `go install github.com/adegoodyer/mrm@latest` works on a clean machine (checked 2026-10-23: downloaded and installed v0.3.0 from the module proxy) |
+| ✅ 2026-12-12 | X.6 | A command that can't use `-f`, `-t` or `--json` rejects it rather than ignoring it: `mrm schedule install -t x` installs nothing `[A] cmd.TestUnusedFlagsRejected` (automated tests pass, 2026-12-12) |
+| ✅ 2026-12-12 | X.7 | An unknown subcommand (`mrm config bogus`) is an error with exit code 1; `mrm config` alone prints its help `[A] cmd.TestUnknownSubcommand` (automated tests pass, 2026-12-12) |
+| ✅ 2026-12-12 | X.8 | `mrm --version` prints what `mrm version` does, and `mrm browse` does what `mrm open` does `[A] cmd.TestVersionFlag, TestOpenPrint` (automated tests pass, 2026-12-12) |
 
 ## The Nasty Cases
 
@@ -142,5 +145,5 @@ mrm is done for a phase when every box in that phase and the cross-cutting rows 
 | 3 - web UI          | 3.1 - 3.8  | 7 / 8   | ⬜              |
 | 4 - extras          | 4.1 - 4.6  | 5 / 6   | ⬜              |
 | 5 - polish          | 5.1 - 5.15 | 14 / 15 | ⬜              |
-| cross-cutting       | X.1 - X.5  | 5 / 5   | ✅              |
+| cross-cutting       | X.1 - X.8  | 8 / 8   | ✅              |
 | nasty cases         | N.1 - N.16 | 16 / 16 | ✅              |

@@ -96,5 +96,6 @@ var configPathCmd = &cobra.Command{
 func init() {
 	configInitCmd.Flags().BoolVar(&flagInitForce, "force", false, "overwrite an existing config")
 	configCmd.AddCommand(configInitCmd, configEditCmd, configPathCmd)
+	groupCmd(configCmd)
 	rootCmd.AddCommand(configCmd)
 }

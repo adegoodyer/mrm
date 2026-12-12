@@ -42,6 +42,7 @@ const webPortUsage = "port for the web UI (default web.port in the config, 7420)
 func init() {
 	webCmd.Flags().BoolVar(&flagWebOpen, "open", false, "open the web UI in the browser")
 	webCmd.Flags().IntVar(&flagWebPort, "port", 0, webPortUsage)
+	filterFlags(webCmd)
 	rootCmd.AddCommand(webCmd)
 }
 

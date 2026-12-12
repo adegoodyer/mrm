@@ -45,6 +45,7 @@ Exit code 0 when it succeeded everywhere, 2 when it failed in any repo.`,
 func init() {
 	execCmd.Flags().BoolVar(&flagExecSerial, "serial", false, "one repo at a time, with the terminal attached")
 	execCmd.Flags().BoolVarP(&flagExecYes, "yes", "y", false, "don't ask first")
+	filterFlags(execCmd)
 	rootCmd.AddCommand(execCmd)
 }
 

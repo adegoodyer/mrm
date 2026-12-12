@@ -18,16 +18,22 @@ import (
 // registerCompletions is called from root.go's init, after the flags exist:
 // init order follows file names, and this file sorts before root.go.
 func registerCompletions() {
-	for flag, fn := range map[string]cobra.CompletionFunc{
-		"workspace": completeWorkspaces,
-		"tag":       completeTags,
-		"filter":    completeFilter,
-	} {
-		if err := rootCmd.RegisterFlagCompletionFunc(flag, fn); err != nil {
-			panic("completion for --" + flag + ": " + err.Error())
+	completeFlag(rootCmd, "workspace", completeWorkspaces)
+	openCmd.ValidArgsFunction = completeRepos
+
+	// cobra adds `mrm completion` itself; ask for it now to change it.
+	rootCmd.InitDefaultCompletionCmd()
+	for _, c := range rootCmd.Commands() {
+		if c.Name() == "completion" {
+			groupCmd(c)
 		}
 	}
-	openCmd.ValidArgsFunction = completeRepos
+}
+
+func completeFlag(c *cobra.Command, flag string, fn cobra.CompletionFunc) {
+	if err := c.RegisterFlagCompletionFunc(flag, fn); err != nil {
+		panic("completion for --" + flag + ": " + err.Error())
+	}
 }
 
 const noFiles = cobra.ShellCompDirectiveNoFileComp

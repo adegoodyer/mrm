@@ -27,6 +27,8 @@ var (
 // SetBuildInfo injects version metadata from main (GoReleaser ldflags).
 func SetBuildInfo(version, commit, date string) {
 	buildVersion, buildCommit, buildDate = version, commit, date
+	rootCmd.Version = versionLine()
+	rootCmd.SetVersionTemplate("{{.Version}}\n")
 }
 
 var rootCmd = &cobra.Command{
@@ -98,16 +100,43 @@ func Execute() {
 	os.Exit(code)
 }
 
+// filterFlags gives a command that works on the filtered repos -f and -t.
+// They and --json are not global, so a command that would ignore one
+// rejects it instead.
+func filterFlags(cmds ...*cobra.Command) {
+	for _, c := range cmds {
+		c.Flags().StringSliceVarP(&flagTags, "tag", "t", nil, "only repos with these tags")
+		c.Flags().StringVarP(&flagFilter, "filter", "f", "", `filter query, e.g. "is:dirty -tag:archived"`)
+		completeFlag(c, "tag", completeTags)
+		completeFlag(c, "filter", completeFilter)
+	}
+}
+
+// jsonFlag gives a command with JSON output --json.
+func jsonFlag(cmds ...*cobra.Command) {
+	for _, c := range cmds {
+		c.Flags().BoolVar(&flagJSON, "json", false, "JSON output")
+	}
+}
+
+// groupCmd is for a command that only holds others: on its own it prints its
+// help, and an unknown subcommand is an error (cobra's default is the help
+// and exit 0).
+func groupCmd(c *cobra.Command) {
+	c.Args = cobra.NoArgs
+	c.RunE = func(cmd *cobra.Command, _ []string) error { return cmd.Help() }
+	c.DisableFlagsInUseLine = true
+}
+
 func init() {
 	pf := rootCmd.PersistentFlags()
 	pf.StringSliceVarP(&flagWorkspaces, "workspace", "w", nil, "only these workspaces (repeatable or comma-separated)")
-	pf.StringSliceVarP(&flagTags, "tag", "t", nil, "only repos with these tags")
-	pf.StringVarP(&flagFilter, "filter", "f", "", `filter query, e.g. "is:dirty -tag:archived"`)
-	pf.BoolVar(&flagJSON, "json", false, "JSON output")
 	pf.BoolVar(&flagNoColor, "no-color", false, "no colour (also NO_COLOR)")
 	pf.StringVarP(&flagConfig, "config", "c", "", "config file (default $XDG_CONFIG_HOME/mrm/config.yaml, or $MRM_CONFIG)")
 	pf.BoolVarP(&flagVerbose, "verbose", "v", false, "debug logging to the log file")
 
+	filterFlags(rootCmd)
+	jsonFlag(rootCmd)
 	// Not persistent: only the bare command opens a UI.
 	rootCmd.Flags().BoolVar(&flagWeb, "web", false, "open the web UI in the browser instead of the interactive view")
 	rootCmd.Flags().IntVar(&flagWebPort, "port", 0, webPortUsage)

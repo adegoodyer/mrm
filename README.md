@@ -44,7 +44,7 @@ git clone https://github.com/adegoodyer/mrm && cd mrm && task install
 Check it worked:
 
 ```bash
-mrm version
+mrm --version
 ```
 
 ## Get Started in Five Minutes
@@ -169,7 +169,10 @@ Two one-off steps, which `mrm doctor` checks for you:
 On macOS, run `mrm sync -w work` from launchd or cron instead. More in the [user guide](docs/user-guide.md#scheduled-sync).
 
 ## Commands
-Every command takes `-w <workspace>`, `-t <tag>` and `-f "<filter>"` to choose repos, `--json` for scripts and `--no-color`. `mrm <command> --help` has examples.
+- `-w <workspace>` chooses workspaces; `--no-color` turns colour off
+- `-t <tag>` and `-f "<filter>"` choose repos for `mrm`, `status`, `sync`, `fetch`, `exec` and `prune`
+- `--json` is for scripts: `status`, `sync`, `fetch` and `drift`
+- A command rejects a flag it can't use. `mrm <command> --help` lists its flags, with examples
 
 | Command                              | Does                                                                                               |
 | ------------------------------------ | -------------------------------------------------------------------------------------------------- |
@@ -178,7 +181,7 @@ Every command takes `-w <workspace>`, `-t <tag>` and `-f "<filter>"` to choose r
 | `mrm status`                         | one line per repo; `--fetch` fetches first                                                         |
 | `mrm sync`                           | fetch and fast-forward what is safe to; `--dry-run` says what it would do                          |
 | `mrm fetch`                          | fetch only                                                                                         |
-| `mrm open [repo]`                    | the repo on GitHub, GitLab, Bitbucket or Gitea; `--pr`, `--ci`, `--branch`, `--print`              |
+| `mrm open\|browse [repo]`            | the repo on GitHub, GitLab, Bitbucket or Gitea; `--pr`, `--ci`, `--branch`, `--print`              |
 | `mrm exec -- <command>`              | run a command in every repo, in parallel; `--serial` for interactive ones                          |
 | `mrm prune`                          | delete local branches that are already merged, after asking                                        |
 | `mrm drift`                          | config entries with no repo, and repos in your GitHub, GitLab or Bitbucket orgs you haven't cloned |

@@ -45,6 +45,7 @@ func init() {
 	f.BoolVarP(&flagPruneDry, "dry-run", "n", false, "list what would be deleted; delete nothing")
 	f.BoolVar(&flagPruneForce, "force", false, "also delete gone-upstream branches that aren't merged")
 	f.BoolVarP(&flagPruneYes, "yes", "y", false, "don't ask first")
+	filterFlags(pruneCmd)
 	rootCmd.AddCommand(pruneCmd)
 }
 
