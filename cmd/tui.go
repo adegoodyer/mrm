@@ -3,7 +3,6 @@ package cmd
 import (
 	"context"
 	"os"
-	"strings"
 
 	"github.com/adegoodyer/mrm/internal/forgeapi"
 	"github.com/adegoodyer/mrm/internal/paths"
@@ -26,10 +25,6 @@ func runTUI(ctx context.Context) error {
 	if _, err := query(); err != nil {
 		return err
 	}
-	q := flagFilter
-	for _, t := range flagTags {
-		q += " tag:" + t
-	}
 	ws := ""
 	if len(flagWorkspaces) == 1 {
 		ws = flagWorkspaces[0]
@@ -41,7 +36,7 @@ func runTUI(ctx context.Context) error {
 		Config:    a.cfg,
 		Engine:    a.eng,
 		Workspace: ws,
-		Query:     strings.TrimSpace(q),
+		Query:     queryString(),
 		Forge:     forgeapi.New(a.cfg, paths.ForgeCache()),
 		StatePath: paths.TUIState(),
 	})

@@ -26,9 +26,24 @@ func TestMain(m *testing.M) {
 // exit code.
 func run(t *testing.T, args ...string) (string, int) {
 	t.Helper()
+	out, err := execute(args...)
+	code := 0
+	if err != nil {
+		code = 1
+		var ee *exitError
+		if errors.As(err, &ee) {
+			code = ee.code
+		}
+	}
+	return out, code
+}
+
+// execute is run with the error itself.
+func execute(args ...string) (string, error) {
 	flagWorkspaces, flagTags, flagFilter = nil, nil, ""
 	flagJSON, flagNoColor, flagConfig, flagVerbose = false, false, "", false
 	flagDryRun, flagStatusFetch = false, false
+	flagWeb, flagWebOpen, flagWebPort = false, false, 0
 	flagExecYes, flagExecSerial, flagPruneYes, flagPruneDry, flagPruneForce = false, false, false, false, false
 
 	r, w, _ := os.Pipe()
@@ -40,16 +55,7 @@ func run(t *testing.T, args ...string) (string, int) {
 	os.Stdout = stdout
 	var buf bytes.Buffer
 	io.Copy(&buf, r)
-
-	code := 0
-	if err != nil {
-		code = 1
-		var ee *exitError
-		if errors.As(err, &ee) {
-			code = ee.code
-		}
-	}
-	return buf.String(), code
+	return buf.String(), err
 }
 
 func writeConfig(t *testing.T, root string) string {

@@ -431,7 +431,12 @@ The **detail pane** (`l`) shows the repo's path and web address, branch and upst
 Colours come from your terminal's palette, so light and dark themes both work. Under `NO_COLOR` or `--no-color`, bold, dim and reverse still carry the meaning. It works from 80 x 24.
 
 ## The Web UI
-`mrm web --open` prints an address like `http://127.0.0.1:7420/?token=<random>` and opens it; Ctrl+C stops the server. `-w` limits it to some workspaces and `--port` overrides `web.port`.
+`mrm --web` prints an address like `http://127.0.0.1:7420/?token=<random>` and opens it in your browser.
+
+- It runs until Ctrl+C, so it keeps the terminal, like the interactive view does
+- `-w` limits it to some workspaces; `-f` and `-t` set the Overview's starting filter: `mrm --web -f "is:dirty"`
+- `--port` overrides `web.port`
+- `mrm web`, the name before 0.5.0, still works but is deprecated: the release after 0.5.0 removes it
 
 | Page         | Shows                                                                                                                                                                                           |
 | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

@@ -34,9 +34,14 @@ var rootCmd = &cobra.Command{
 	Short: "Mass repo manager - status and safe sync for every git repo you have",
 	Long: `mrm finds every git repo under your workspace roots, keeps them current
 safely and in parallel (fetch + fast-forward only, never touching work in
-progress), and shows the state of all of them at once.`,
+progress), and shows the state of all of them at once.
+
+On its own, mrm opens the interactive view in the terminal. With --web it
+serves the web UI on this machine only (127.0.0.1) and opens it in the
+browser; Ctrl+C stops it.`,
 	Example: `  mrm                           # interactive fleet view (on a terminal; ? for keys)
   mrm -w work -f "is:dirty"     # ...starting on a workspace and filter
+  mrm --web                     # the web UI in your browser
   mrm status -w work            # every repo in the work workspace
   mrm status -f "is:dirty"      # only repos with uncommitted changes
   mrm sync -w work              # fetch + fast-forward what is safe to
@@ -46,8 +51,14 @@ progress), and shows the state of all of them at once.`,
 	SilenceUsage:  true,
 	SilenceErrors: true,
 	// On a terminal the bare command is the TUI; piped, or with --json, it
-	// is status.
+	// is status. --web is the web UI either way.
 	RunE: func(cmd *cobra.Command, args []string) error {
+		if flagWeb {
+			return runWeb(cmd.Context(), true)
+		}
+		if flagWebPort != 0 {
+			return errors.New("--port needs --web")
+		}
 		if interactive() {
 			return runTUI(cmd.Context())
 		}
@@ -96,5 +107,9 @@ func init() {
 	pf.BoolVar(&flagNoColor, "no-color", false, "no colour (also NO_COLOR)")
 	pf.StringVarP(&flagConfig, "config", "c", "", "config file (default $XDG_CONFIG_HOME/mrm/config.yaml, or $MRM_CONFIG)")
 	pf.BoolVarP(&flagVerbose, "verbose", "v", false, "debug logging to the log file")
+
+	// Not persistent: only the bare command opens a UI.
+	rootCmd.Flags().BoolVar(&flagWeb, "web", false, "open the web UI in the browser instead of the interactive view")
+	rootCmd.Flags().IntVar(&flagWebPort, "port", 0, webPortUsage)
 	registerCompletions()
 }

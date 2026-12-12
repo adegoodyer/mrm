@@ -69,13 +69,18 @@ func (a *app) workspaceNames() []string {
 	return names
 }
 
-// query builds the filter from --filter and --tag.
-func query() (filter.Filter, error) {
+// queryString is --filter and --tag as one query.
+func queryString() string {
 	q := flagFilter
 	for _, t := range flagTags {
 		q += " tag:" + t
 	}
-	return filter.Parse(strings.TrimSpace(q))
+	return strings.TrimSpace(q)
+}
+
+// query builds the filter from --filter and --tag.
+func query() (filter.Filter, error) {
+	return filter.Parse(queryString())
 }
 
 // repos discovers the selected workspaces and applies the filter. When the

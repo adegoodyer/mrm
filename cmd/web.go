@@ -2,8 +2,10 @@ package cmd
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"net"
+	"net/url"
 	"os"
 	"os/signal"
 	"strconv"
@@ -18,32 +20,42 @@ import (
 )
 
 var (
-	flagWebOpen bool
+	flagWeb     bool // mrm --web
+	flagWebOpen bool // mrm web --open
 	flagWebPort int
 )
 
+// webCmd is the name before mrm --web; remove it in the release after the
+// one that deprecates it (roadmap F10).
 var webCmd = &cobra.Command{
-	Use:   "web",
-	Short: "Serve the web UI on 127.0.0.1 (overview, repo pages, activity, settings)",
-	Long: `Serve the web UI on this machine only (127.0.0.1). The address printed
-carries this run's access token; open it, or use --open. Ctrl+C stops it.`,
-	Example: `  mrm web --open
-  mrm web -w work --port 7421`,
-	Args: cobra.NoArgs,
+	Use:        "web",
+	Short:      "Serve the web UI on 127.0.0.1",
+	Deprecated: "use mrm --web, which also opens the browser.",
+	Args:       cobra.NoArgs,
 	RunE: func(cmd *cobra.Command, args []string) error {
-		return runWeb(cmd.Context())
+		return runWeb(cmd.Context(), flagWebOpen)
 	},
 }
 
+const webPortUsage = "port for the web UI (default web.port in the config, 7420)"
+
 func init() {
 	webCmd.Flags().BoolVar(&flagWebOpen, "open", false, "open the web UI in the browser")
-	webCmd.Flags().IntVar(&flagWebPort, "port", 0, "port (default web.port in the config, 7420)")
+	webCmd.Flags().IntVar(&flagWebPort, "port", 0, webPortUsage)
 	rootCmd.AddCommand(webCmd)
 }
 
-func runWeb(ctx context.Context) error {
+// runWeb serves the web UI until Ctrl+C. -f and -t become the Overview's
+// starting filter, as they do for the TUI.
+func runWeb(ctx context.Context, open bool) error {
+	if flagJSON {
+		return errors.New("the web UI has no --json output: use mrm status --json")
+	}
 	a, err := newApp()
 	if err != nil {
+		return err
+	}
+	if _, err := query(); err != nil {
 		return err
 	}
 	port := flagWebPort
@@ -51,8 +63,11 @@ func runWeb(ctx context.Context) error {
 		port = a.cfg.Web.Port
 	}
 	ln, err := net.Listen("tcp", net.JoinHostPort("127.0.0.1", strconv.Itoa(port)))
+	if errors.Is(err, syscall.EADDRINUSE) {
+		return fmt.Errorf("port %d is in use: the web UI may already be running - use that one, or pick another port with --port", port)
+	}
 	if err != nil {
-		return fmt.Errorf("can't listen on 127.0.0.1:%d: %w (another mrm web? try --port)", port, err)
+		return fmt.Errorf("can't listen on 127.0.0.1:%d: %w", port, err)
 	}
 	ctx, stop := signal.NotifyContext(ctx, os.Interrupt, syscall.SIGTERM)
 	defer stop()
@@ -66,11 +81,14 @@ func runWeb(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	url := fmt.Sprintf("http://127.0.0.1:%d/?token=%s", port, srv.Token())
-	fmt.Println("mrm web: " + url)
+	addr := fmt.Sprintf("http://127.0.0.1:%d/?token=%s", port, srv.Token())
+	if q := queryString(); q != "" {
+		addr += "&q=" + url.QueryEscape(q)
+	}
+	fmt.Println("mrm web UI: " + addr)
 	fmt.Println("Ctrl+C to stop. The token is new each run; anyone with this address can sync your repos.")
-	if flagWebOpen {
-		if err := browser.Open(a.cfg.BrowserCmd, url); err != nil {
+	if open {
+		if err := browser.Open(a.cfg.BrowserCmd, addr); err != nil {
 			fmt.Fprintln(os.Stderr, a.style.Yellow("warning: ")+err.Error())
 		}
 	}

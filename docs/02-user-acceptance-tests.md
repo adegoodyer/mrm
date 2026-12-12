@@ -68,6 +68,7 @@
 | ✅ 2026-10-23 | 3.5 | The Activity page lists past runs from `runs.jsonl` with outcome per repo `[A] web.TestSyncStreamsAndRecords` (automated tests pass, 2026-10-23) |
 | ✅ 2026-10-23 | 3.6 | The Settings page shows the loaded config with secrets hidden, and text size and theme apply at once and stick per browser `[A] web.TestSettingsHidesSecrets` for the config |
 | ✅ 2026-10-23 | 3.7 | Light, dark and system themes; every page at 360, 768 and 1440 px with no horizontal page scroll (checked 2026-10-15 in Chrome at 1440, 768 and 518 px - Chrome's minimum window; below that the same layout applies) (and 2026-10-23 at 360 px in Chrome device mode, light and dark) |
+| ⬜ | 3.8 | `mrm --web` opens the Overview in the browser, `-f` / `-t` as its filter; `--port` without `--web`, `--web` on another command and `--web --json` are errors; a port in use says the web UI may already be running; `mrm web` still works and says it is deprecated `[A] cmd.TestWebFlag, TestWebFlagErrors` (automated tests pass, 2026-12-12; not yet tried in a real browser) |
 
 ## 4 - Extras
 
@@ -138,7 +139,7 @@ mrm is done for a phase when every box in that phase and the cross-cutting rows 
 | ------------------- | ---------- | ------- | -------------- |
 | 1 - core + headless | 1.1 - 1.20 | 20 / 20 | ✅              |
 | 2 - TUI             | 2.1 - 2.10 | 10 / 10 | ✅              |
-| 3 - web UI          | 3.1 - 3.7  | 7 / 7   | ✅              |
+| 3 - web UI          | 3.1 - 3.8  | 7 / 8   | ⬜              |
 | 4 - extras          | 4.1 - 4.6  | 5 / 6   | ⬜              |
 | 5 - polish          | 5.1 - 5.15 | 14 / 15 | ⬜              |
 | cross-cutting       | X.1 - X.5  | 5 / 5   | ✅              |
