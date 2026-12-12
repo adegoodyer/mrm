@@ -43,7 +43,7 @@ func execute(args ...string) (string, error) {
 	flagWorkspaces, flagTags, flagFilter = nil, nil, ""
 	flagJSON, flagNoColor, flagConfig, flagVerbose = false, false, "", false
 	flagDryRun, flagStatusFetch = false, false
-	flagWeb, flagWebOpen, flagWebPort = false, false, 0
+	flagWeb, flagWebPort = false, 0
 	flagOpenPR, flagOpenPrint, flagScheduleOn = false, false, ""
 	flagExecYes, flagExecSerial, flagPruneYes, flagPruneDry, flagPruneForce = false, false, false, false, false
 

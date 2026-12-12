@@ -19,7 +19,7 @@ import (
 )
 
 // 3.8: --web serves the UI and opens the browser on it, with -f and -t as
-// the Overview's filter; the old mrm web still works.
+// the Overview's filter.
 func TestWebFlag(t *testing.T) {
 	f := gittest.New(t)
 	f.Clone("app")
@@ -29,7 +29,6 @@ func TestWebFlag(t *testing.T) {
 	}{
 		{"flag", "", []string{"--web"}},
 		{"flag with filter", "is:clean -tag:old age:>1d tag:go", []string{"--web", "-f", "is:clean -tag:old age:>1d", "-t", "go"}},
-		{"deprecated command", "", []string{"web", "--open"}},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			dir := t.TempDir()
@@ -127,6 +126,7 @@ func TestWebFlagErrors(t *testing.T) {
 		args []string
 	}{
 		{"unknown flag: --web", []string{"status", "--web"}},
+		{`unknown command "web"`, []string{"web"}}, // removed after 0.5.0
 		{"--port needs --web", []string{"--port", "7421"}},
 		{"no --json output", []string{"--web", "--json"}},
 		{"missing value after is:", []string{"--web", "-f", "is:"}},
