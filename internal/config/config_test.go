@@ -187,6 +187,55 @@ func TestInitFindsCommonRoots(t *testing.T) {
 	}
 }
 
+// With no common clone folder, config init uses the current directory. Its
+// name is only ever a name and a root, whatever YAML it looks like.
+func TestInitQuotesCurrentDir(t *testing.T) {
+	for _, name := range []string{
+		"plain", "foo: bar", "my #dir", "a, b", "a]b", "it's", `a"b`, `a\b`, "true", "123", "null", "~", "-", "ünï",
+		// closes the quote it opens on its second appearance, adding a hook
+		"w: {roots: [., \" ]} #\nhooks:\n post_sync:\n - run: id\n   name: | #",
+	} {
+		t.Run(name, func(t *testing.T) {
+			home := t.TempDir()
+			t.Setenv("HOME", home)
+			dir := filepath.Join(home, "in", name)
+			if err := os.MkdirAll(dir, 0o755); err != nil {
+				t.Fatal(err)
+			}
+			checkInitIn(t, dir, name)
+		})
+	}
+	// The home directory itself is written as ~, which is null unquoted.
+	t.Run("home", func(t *testing.T) {
+		home := t.TempDir()
+		t.Setenv("HOME", home)
+		checkInitIn(t, home, filepath.Base(home))
+	})
+}
+
+func checkInitIn(t *testing.T, dir, name string) {
+	t.Helper()
+	t.Chdir(dir)
+	data, err := InitContent()
+	if err != nil {
+		t.Fatal(err)
+	}
+	cfg, err := Parse(data)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(cfg.Hooks.PostSync) != 0 {
+		t.Fatalf("hooks from a directory name: %+v", cfg.Hooks.PostSync)
+	}
+	ws := cfg.Workspaces[name]
+	if len(cfg.Workspaces) != 1 || ws == nil {
+		t.Fatalf("workspaces %q, want only %q", cfg.WorkspaceNames(), name)
+	}
+	if len(ws.Roots) != 1 || ws.Roots[0] != dir {
+		t.Fatalf("roots %q, want %q", ws.Roots, dir)
+	}
+}
+
 func TestWriteInitRefusesOverwrite(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "mrm", "config.yaml")
 	if err := WriteInit(path, false); err != nil {

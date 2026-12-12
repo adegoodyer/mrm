@@ -433,7 +433,7 @@ The **detail pane** (`l`) shows the repo's path and web address, branch and upst
 Colours come from your terminal's palette, so light and dark themes both work. Under `NO_COLOR` or `--no-color`, bold, dim and reverse still carry the meaning. It works from 80 x 24.
 
 ## The Web UI
-`mrm --web` prints an address like `http://127.0.0.1:7420/?token=<random>` and opens it in your browser.
+`mrm --web` prints an address like `http://127.0.0.1:7420/?token=<random>` and opens the web UI in your browser. If the browser says it needs its link, open the printed address.
 
 - It runs until Ctrl+C, so it keeps the terminal, like the interactive view does
 - `-w` limits it to some workspaces; `-f` and `-t` set the Overview's starting filter: `mrm --web -f "is:dirty"`
@@ -451,7 +451,7 @@ Sync or fetch one repo, a workspace, the filtered set or everything. Rows update
 
 Keys: `/` jumps to the filter (from any page, back on the Overview), `esc` clears it or leaves it, and `?` lists the keys.
 
-**Security.** The server listens on 127.0.0.1 only. The token in the address is new each run and becomes a cookie after the first page; requests without it are refused, as are requests whose `Host` isn't `127.0.0.1` or `localhost` (DNS rebinding) and actions without the token header (cross-site requests). The page loads nothing from the internet - fonts are built in - and offers only status, fetch and sync: no `exec`, hooks or `prune`.
+**Security.** The server listens on 127.0.0.1 only. The token in the printed address is new each run and becomes a cookie after the first page. The browser is opened with a one-time code instead, as other users can read command lines: it works once, within a minute, and using it again ends the session it started. Requests without the cookie are refused, as are requests whose `Host` isn't `127.0.0.1` or `localhost` (DNS rebinding) and actions without the token header (cross-site requests). The page loads nothing from the internet - fonts are built in - and offers only status, fetch and sync: no `exec`, hooks or `prune`.
 
 ## Opening Repos in the Browser
 `mrm open [repo]` works out the web address from the remote and opens it. With no repo, it uses the repo you are in. A repo is matched by name, then `group/name`, then part of its name or path.

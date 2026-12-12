@@ -6,10 +6,7 @@ package web
 
 import (
 	"context"
-	"crypto/rand"
-	"crypto/subtle"
 	"embed"
-	"encoding/hex"
 	"html/template"
 	"io/fs"
 	"net"
@@ -60,7 +57,8 @@ type Server struct {
 	run   *runner.Runner
 	tmpl  *template.Template
 	hub   *hub
-	token string
+	token string // the terminal's
+	login login  // the browser's
 	ctx   context.Context
 
 	mu        sync.Mutex
@@ -89,11 +87,7 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 		opts.LockDir = paths.LockDir()
 	}
 	if opts.Token == "" {
-		b := make([]byte, 24)
-		if _, err := rand.Read(b); err != nil {
-			return nil, err
-		}
-		opts.Token = hex.EncodeToString(b)
+		opts.Token = newToken()
 	}
 	tmpl, err := template.New("").ParseFS(assets, "templates/*.html")
 	if err != nil {
@@ -165,7 +159,7 @@ func (s *Server) rediscoverLocked() {
 	}
 }
 
-// Token is this session's access token.
+// Token is this run's access token, for the address printed in the terminal.
 func (s *Server) Token() string { return s.token }
 
 // Serve serves on ln until ctx ends: it reads every repo's status in the
@@ -241,8 +235,9 @@ func securityHeaders(next http.Handler) http.Handler {
 	})
 }
 
-// auth: the first visit carries ?token=, which becomes an HttpOnly cookie
-// (and is dropped from the address bar). Every request then needs the
+// auth: the first visit carries ?token= (the address in the terminal) or
+// ?login= (the one the browser was opened on), which becomes an HttpOnly
+// cookie and is dropped from the address bar. Every request then needs the
 // cookie; every POST also needs the token in a header, which a page on
 // another site can't send.
 func (s *Server) auth(next http.Handler) http.Handler {
@@ -251,21 +246,35 @@ func (s *Server) auth(next http.Handler) http.Handler {
 			next.ServeHTTP(w, r)
 			return
 		}
-		if t := r.URL.Query().Get("token"); t != "" {
+		session := s.sessionToken(r)
+		q := r.URL.Query()
+		if t := q.Get("token"); t != "" {
 			if !s.validToken(t) {
 				s.deny(w)
 				return
 			}
-			http.SetCookie(w, &http.Cookie{Name: cookieName, Value: t, Path: "/", HttpOnly: true, SameSite: http.SameSiteStrictMode})
-			q := r.URL.Query()
-			q.Del("token")
-			u := *r.URL
-			u.RawQuery = q.Encode()
-			http.Redirect(w, r, u.RequestURI(), http.StatusSeeOther)
+			enter(w, r, t)
 			return
 		}
-		c, err := r.Cookie(cookieName)
-		if err != nil || !s.validToken(c.Value) {
+		if code := q.Get("login"); code != "" {
+			switch {
+			case session != "": // already in: opening it again is harmless
+				enter(w, r, session)
+			case r.Method == http.MethodHead && s.login.usable(code):
+				// An opener checking the address, as some versions of
+				// wslview do: leave the code for the browser.
+				w.WriteHeader(http.StatusOK)
+			default:
+				t, ok := s.login.redeem(code)
+				if !ok {
+					s.deny(w)
+					return
+				}
+				enter(w, r, t)
+			}
+			return
+		}
+		if session == "" {
 			s.deny(w)
 			return
 		}
@@ -277,8 +286,16 @@ func (s *Server) auth(next http.Handler) http.Handler {
 	})
 }
 
-func (s *Server) validToken(t string) bool {
-	return t != "" && subtle.ConstantTimeCompare([]byte(t), []byte(s.token)) == 1
+// enter sets the session cookie and redirects to the same page without the
+// token or login code in its address.
+func enter(w http.ResponseWriter, r *http.Request, token string) {
+	http.SetCookie(w, &http.Cookie{Name: cookieName, Value: token, Path: "/", HttpOnly: true, SameSite: http.SameSiteStrictMode})
+	q := r.URL.Query()
+	q.Del("token")
+	q.Del("login")
+	u := *r.URL
+	u.RawQuery = q.Encode()
+	http.Redirect(w, r, u.RequestURI(), http.StatusSeeOther)
 }
 
 func (s *Server) deny(w http.ResponseWriter) {

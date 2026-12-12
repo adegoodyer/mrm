@@ -22,6 +22,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - `mrm version` from a `go install` build prints just the version, not `(commit none, built unknown)`.
+- `mrm config init` works in your home directory, and in a directory whose name means something in YAML (`foo: bar`, `my #dir`), when you have none of the usual clone folders. It used to fail, or write the wrong root.
+
+### Security
+- The web UI's access token is no longer on the browser opener's command line, where other users of the machine could read it. The browser is opened with a code that works once, within a minute, and starts its own session; if it is used a second time, that session ends. The address printed in the terminal works as before.
+- `mrm config init` quotes the current directory's name. A crafted name could add settings to the config, including a hook that the next sync ran.
+- With `switch_merged`, a remote whose default branch is named like a git option (`--orphan=x`) can no longer empty the working tree.
 
 ## [0.4.1] - 2026-11-16
 

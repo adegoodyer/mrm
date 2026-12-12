@@ -66,9 +66,10 @@ func (r *Runner) UpdateBranch(ctx context.Context, dir, remote, branch string) e
 	return err
 }
 
-// Switch checks out an existing (or remote-tracking) branch.
+// Switch checks out an existing (or remote-tracking) branch. The remote can
+// name it anything, "--orphan=x" included, hence the --.
 func (r *Runner) Switch(ctx context.Context, dir, branch string) error {
-	_, err := r.Run(ctx, dir, "switch", "--quiet", branch)
+	_, err := r.Run(ctx, dir, "switch", "--quiet", "--", branch)
 	return err
 }
 

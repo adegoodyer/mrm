@@ -326,6 +326,31 @@ func TestSwitchMerged(t *testing.T) {
 	}
 }
 
+// The remote names its default branch, and "git switch --orphan=x" would empty
+// the working tree. Passed as a name, git refuses it and nothing moves.
+func TestSwitchMergedOptionLikeDefault(t *testing.T) {
+	const def = "--orphan=x"
+	f := gittest.New(t)
+	f.Branch("done")
+	dir := f.Clone("app")
+	gittest.Git(t, dir, "switch", "-q", "done")
+	gittest.Git(t, f.Seed, "push", "-q", "origin", "HEAD:refs/heads/"+def)
+	f.SetDefault(def)
+	gittest.Git(t, dir, "fetch", "-q")
+	gittest.Git(t, dir, "remote", "set-head", "origin", "--auto")
+
+	r := repo(dir)
+	r.SwitchMerged = true
+	res := syncOne(t, r, false)
+	want(t, res, model.OutcomeFailed, "switch to "+def)
+	if got := gittest.Git(t, dir, "branch", "--show-current"); got != "done" {
+		t.Fatalf("on %q, want done", got)
+	}
+	if _, err := os.Stat(filepath.Join(dir, "README.md")); err != nil {
+		t.Fatalf("the working tree was emptied: %v", err)
+	}
+}
+
 // N.8: a deleted upstream branch is flagged and the ff is skipped.
 func TestUpstreamGone(t *testing.T) {
 	f := gittest.New(t)

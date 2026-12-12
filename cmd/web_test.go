@@ -78,8 +78,12 @@ func visit(opened string, port int, wantQuery string) error {
 	if err != nil {
 		return err
 	}
-	if u.Port() != strconv.Itoa(port) || u.Query().Get("token") == "" || u.Query().Get("q") != wantQuery {
-		return fmt.Errorf("opened %s, want port %d, a token and filter %q", addr, port, wantQuery)
+	if u.Port() != strconv.Itoa(port) || u.Query().Get("login") == "" || u.Query().Get("q") != wantQuery {
+		return fmt.Errorf("opened %s, want port %d, a login code and filter %q", addr, port, wantQuery)
+	}
+	// The opener's arguments are visible to every user on the machine.
+	if u.Query().Has("token") {
+		return fmt.Errorf("opened %s: the session token is on the opener's command line", addr)
 	}
 	jar, _ := cookiejar.New(nil)
 	resp, err := (&http.Client{Jar: jar, Timeout: 10 * time.Second}).Get(string(addr))
@@ -92,7 +96,7 @@ func visit(opened string, port int, wantQuery string) error {
 		return fmt.Errorf("GET %s: %d", addr, resp.StatusCode)
 	}
 	if got := resp.Request.URL.Query().Get("q"); got != wantQuery {
-		return fmt.Errorf("the filter after the token redirect is %q, want %q", got, wantQuery)
+		return fmt.Errorf("the filter after the login redirect is %q, want %q", got, wantQuery)
 	}
 	return nil
 }

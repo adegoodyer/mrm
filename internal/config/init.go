@@ -5,7 +5,12 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"regexp"
+	"strconv"
 	"text/template"
+	"unicode/utf8"
+
+	"gopkg.in/yaml.v3"
 
 	"github.com/adegoodyer/mrm/internal/paths"
 )
@@ -14,7 +19,7 @@ import (
 // workspace, named after the folder, for each one that exists.
 var candidateRoots = []string{"~/src", "~/code", "~/projects", "~/repos", "~/work", "~/dev", "~/git"}
 
-var initTemplate = template.Must(template.New("config").Parse(`# mrm config - https://github.com/adegoodyer/mrm/blob/master/docs/01-specification.md#configuration
+var initTemplate = template.Must(template.New("config").Funcs(template.FuncMap{"yaml": yamlString}).Parse(`# mrm config - https://github.com/adegoodyer/mrm/blob/master/docs/01-specification.md#configuration
 # Edit with: mrm config edit    Check with: mrm doctor
 
 concurrency: 8            # repos worked on at once
@@ -28,8 +33,8 @@ browser_cmd: ""           # default: wslview on WSL, else xdg-open / open
 
 workspaces:
 {{- range .Workspaces}}
-  {{.Name}}:
-    roots: [{{.Root}}]
+  {{yaml .Name}}:
+    roots: [{{yaml .Root}}]
     orgs: []              # host/owner to compare with, for mrm drift, e.g. [github.com/acme]
     depth: 3              # how deep to look for repos under each root
     ignore: []            # name or relative-path globs, e.g. [legacy-*]
@@ -88,6 +93,21 @@ web:
   port: 7420
   text_size: medium       # small | medium | large | extra-large (each browser can change it)
 `))
+
+var plainYAML = regexp.MustCompile(`^[\w./~-]+$`)
+
+// yamlString writes s as a YAML string on one line, quoted unless it plainly
+// reads back as itself: the current directory can be called anything.
+func yamlString(s string) (string, error) {
+	if !utf8.ValidString(s) {
+		return "", fmt.Errorf("%q is not valid UTF-8, so it can't go in the config", s)
+	}
+	var back []any
+	if plainYAML.MatchString(s) && yaml.Unmarshal([]byte("["+s+"]"), &back) == nil && len(back) == 1 && back[0] == any(s) {
+		return s, nil
+	}
+	return strconv.Quote(s), nil // Go's escapes are all YAML's too
+}
 
 type initRoot struct{ Name, Root string }
 
