@@ -2,6 +2,13 @@
 
 **Mass repo manager** - see every git repo on your machine at once, and bring them all up to date safely, in parallel, from the terminal or the browser.
 
+[![CI](https://github.com/adegoodyer/mrm/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/adegoodyer/mrm/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/adegoodyer/mrm)](https://github.com/adegoodyer/mrm/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/adegoodyer/mrm/total)](https://github.com/adegoodyer/mrm/releases)
+[![Go version](https://img.shields.io/github/go-mod/go-version/adegoodyer/mrm)](go.mod)
+[![Go Reference](https://pkg.go.dev/badge/github.com/adegoodyer/mrm.svg)](https://pkg.go.dev/github.com/adegoodyer/mrm)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 <p align="center"><img src="docs/images/status.svg" alt="mrm status: one line per repo across two workspaces, showing repos that are behind, diverged, unpushed and dirty, with open pull requests and a failing CI"></p>
 
 If you keep dozens of clones across work and personal folders, keeping them current means a loop of `cd`, `git status`, `git pull` - and the occasional surprise when a pull lands on top of uncommitted work. mrm replaces the loop:
