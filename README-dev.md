@@ -112,7 +112,7 @@ So write CHANGELOG notes as you go (see Rules) and leave `[Unreleased]` for the 
 The binary's version comes from ldflags (`main.version`); `go install` builds read it from the module version instead.
 
 ## Renovate
-Self-hosted [Renovate](https://docs.renovatebot.com/), not the hosted Mend app: the [renovate-operator](https://github.com/mogenius/renovate-operator) in proxmox-three runs it as the `mrm` RenovateJob (`platform/renovate/renovatejob-mrm.yaml` there), daily at 06:30 UK, as the GitHub App `proxmox-three-renovate`. What it does here is [renovate.json](renovate.json).
+Self-hosted [Renovate](https://docs.renovatebot.com/), not the hosted Mend app: the [renovate-operator](https://github.com/mogenius/renovate-operator) in a private Kubernetes cluster runs it daily at 06:30 UK, as a GitHub App. What it does here is [renovate.json](renovate.json).
 
 ### What It Updates
 | File                 | What                                                                                                                |
@@ -133,11 +133,10 @@ A PR whose CI fails stays open - the one thing that needs you. Either fix mrm on
 
 ### Watching It
 - PRs labelled `dependencies` - no Dependency Dashboard issue (`dependencyDashboard: false`). A PR closed without merging is ignored from then on: rename it to get a fresh one
-- the operator UI, https://renovate.talos-cluster.dev (LAN only): runs, logs, **run now** for anything sooner than tomorrow 06:30
-- a run's log: `kubectl -n renovate-operator get jobs`, then `kubectl -n renovate-operator logs job/<name>`
+- the operator's own UI (private): runs, logs, **run now** for anything sooner than tomorrow 06:30
 
 ### Holding a Version Back
-Add a `packageRules` entry to [renovate.json](renovate.json) with a `description` saying why and since when, as proxmox-three's does - `"allowedVersions": "!/^1\\.2\\.3$/"` skips one release, `"enabled": false` stops updates to a module. Remove it once it no longer applies. Closing a PR without merging also works: Renovate does not offer that update again (for a major, that major).
+Add a `packageRules` entry to [renovate.json](renovate.json) with a `description` saying why and since when - `"allowedVersions": "!/^1\\.2\\.3$/"` skips one release, `"enabled": false` stops updates to a module. Remove it once it no longer applies. Closing a PR without merging also works: Renovate does not offer that update again (for a major, that major).
 
 ## Docs Images
 The pictures in the README and the [user guide](docs/user-guide.md) are mrm's real output on a demo fleet of nine made-up repos (`docs/images/src/demo.sh`: acme remotes, `Dev User <dev@example.com>`, seeded PR and CI answers), so they show what mrm actually draws. Rebuild them after changing anything visible:

@@ -1,6 +1,6 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "description": "Self-hosted Renovate (proxmox-three platform/renovate, job mrm, daily 06:30 UK) - every update but majors automerges once CI passes; majors by hand (tcell v3 broke the build and was reverted, 2026-10-25); the Monday Release workflow ships what was merged",
+  "description": "Self-hosted Renovate (daily 06:30 UK) - every update but majors automerges once CI passes; majors by hand (tcell v3 broke the build and was reverted, 2026-10-25); the Monday Release workflow ships what was merged",
   "extends": [
     "config:recommended"
   ],
