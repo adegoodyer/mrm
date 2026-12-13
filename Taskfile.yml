@@ -57,6 +57,15 @@ tasks:
     cmds:
       - bash docs/images/src/make.sh
 
+  docs:demo:
+    desc: Record docs/images/demo.gif, the README's demo, on made-up repos in a container with no network (needs Docker)
+    cmds:
+      - CGO_ENABLED=0 go build -o bin/demo/mrm {{.PKG}}
+      - docker build -q -t mrm-docs-demo -f docs/images/src/demo.Dockerfile docs/images/src
+      - >-
+        docker run --rm --network none --user "$(id -u):$(id -g)" -e HOME=/tmp
+        -v "$PWD:/vhs" mrm-docs-demo docs/images/src/demo.tape
+
   install:
     desc: Install mrm into GOBIN (go install)
     cmds:

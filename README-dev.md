@@ -149,10 +149,21 @@ task docs:images    # Linux: needs python3 and util-linux script
 | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
 | `status.svg`, `sync.svg`               | `mrm status` / `mrm sync` run under `script` for colour, then `src/term2svg.py ansi`                                                  |
 | `tui.svg`, `tui-detail.svg`            | `internal/tui/screenshot_test.go` dumps a frame of the real TUI (skipped unless `MRM_SCREENSHOT` is set), then `src/term2svg.py grid` |
+| `demo.gif`                             | `task docs:demo`, below                                                                                                               |
 | `how-it-works.svg`, `sync-rules.svg`   | `src/diagrams.py` - edit the text there when behaviour changes                                                                        |
 | `web-overview-*.png`, `web-repo-*.png` | by hand, below                                                                                                                        |
 
 The SVGs follow the reader's light or dark theme (`prefers-color-scheme`) and place every character on a grid, so they line up whatever monospace font the reader has.
+
+The README's recording is made separately, with [VHS](https://github.com/charmbracelet/vhs) in Docker:
+
+```bash
+task docs:demo
+```
+
+- `src/demo.tape` is the script: what is typed, and how long each step stays up
+- the demo fleet is built inside the container, which has no network, so nothing from your machine can show up in it
+- `src/demo-ssh.sh` stands in for ssh and serves the fleet's remotes, so the sync in it is a real one
 
 Web screenshots: build a demo fleet with `bash docs/images/src/demo.sh /tmp/mrm-demo github`, then run `mrm --web` against it with `HOME`, `GIT_CONFIG_NOSYSTEM=1` and the `XDG_*` variables pointing into `/tmp/mrm-demo` (as `mrm_in` in `src/make.sh` does). Take each page at 1280 px wide, 1.5x, once with the browser in light mode and once in dark: Overview 1280 x 1000, the `services/web` Repo page 1280 x 500. Save them as `docs/images/web-{overview,repo}-{light,dark}.png`, reduced to a 256-colour palette (about 40-85 KB each).
 

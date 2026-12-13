@@ -14,8 +14,10 @@
 # and web pictures; nothing fetches then).
 set -euo pipefail
 D=$1
-[ -e "$D" ] && rm -r "$D"
+# -f: git's objects are read-only, and rm asks about each one in a terminal
+[ -e "$D" ] && rm -rf "$D"
 mkdir -p "$D/remotes" "$D/home/work" "$D/home/src" "$D/xdg/config/mrm" "$D/xdg/cache/mrm" "$D/xdg/state"
+REAL_HOME=$HOME
 export HOME=$D/home GIT_CONFIG_NOSYSTEM=1
 git config --global user.name "Dev User"
 git config --global user.email dev@example.com
@@ -81,7 +83,7 @@ echo x >> "$D/home/src/dotfiles/$f"
 git -C "$D/home/src/dotfiles" stash -q
 
 for r in "$W"/*/* "$D"/home/src/*; do git -C "$r" fetch -q; done
-rm -r "$D"/seed-*
+rm -rf "$D"/seed-*
 
 cat > "$D/xdg/config/mrm/config.yaml" <<'YAML'
 workspaces:
@@ -101,7 +103,8 @@ YAML
 
 # Forge answers, seeded into mrm's cache: with a 720h forge_cache nothing
 # asks GitHub, and the acme repos don't exist there anyway.
-python3 - "$D/xdg/cache/mrm/hosts.json" <<'PY'
+# With the real HOME: a python3 from mise or pyenv does not start without it.
+HOME=$REAL_HOME python3 - "$D/xdg/cache/mrm/hosts.json" <<'PY'
 import datetime, json, sys
 now = datetime.datetime.now(datetime.timezone.utc).isoformat()
 info = {"api": {"prs": 2, "ci": "passing"}, "payments": {"prs": 1, "ci": "passing"},
