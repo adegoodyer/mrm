@@ -112,7 +112,7 @@ So write CHANGELOG notes as you go (see Rules) and leave `[Unreleased]` for the 
 The binary's version comes from ldflags (`main.version`); `go install` builds read it from the module version instead.
 
 ## Renovate
-Self-hosted [Renovate](https://docs.renovatebot.com/), not the hosted Mend app: the [renovate-operator](https://github.com/mogenius/renovate-operator) in proxmox-three runs it as the `mrm` RenovateJob (`platform/renovate/renovatejob-mrm.yaml` there), daily at 06:30 UK, as the GitHub App `proxmox-three-renovate`. What it does here is [renovate.json](renovate.json).
+Self-hosted [Renovate](https://docs.renovatebot.com/), not the hosted Mend app: the [renovate-operator](https://github.com/mogenius/renovate-operator) in a private Kubernetes cluster runs it daily at 06:30 UK, as a GitHub App. What it does here is [renovate.json](renovate.json).
 
 ### What It Updates
 | File                 | What                                                                                                                |
@@ -133,11 +133,10 @@ A PR whose CI fails stays open - the one thing that needs you. Either fix mrm on
 
 ### Watching It
 - PRs labelled `dependencies` - no Dependency Dashboard issue (`dependencyDashboard: false`). A PR closed without merging is ignored from then on: rename it to get a fresh one
-- the operator UI, https://renovate.talos-cluster.dev (LAN only): runs, logs, **run now** for anything sooner than tomorrow 06:30
-- a run's log: `kubectl -n renovate-operator get jobs`, then `kubectl -n renovate-operator logs job/<name>`
+- the operator's own UI (private): runs, logs, **run now** for anything sooner than tomorrow 06:30
 
 ### Holding a Version Back
-Add a `packageRules` entry to [renovate.json](renovate.json) with a `description` saying why and since when, as proxmox-three's does - `"allowedVersions": "!/^1\\.2\\.3$/"` skips one release, `"enabled": false` stops updates to a module. Remove it once it no longer applies. Closing a PR without merging also works: Renovate does not offer that update again (for a major, that major).
+Add a `packageRules` entry to [renovate.json](renovate.json) with a `description` saying why and since when - `"allowedVersions": "!/^1\\.2\\.3$/"` skips one release, `"enabled": false` stops updates to a module. Remove it once it no longer applies. Closing a PR without merging also works: Renovate does not offer that update again (for a major, that major).
 
 ## Docs Images
 The pictures in the README and the [user guide](docs/user-guide.md) are mrm's real output on a demo fleet of nine made-up repos (`docs/images/src/demo.sh`: acme remotes, `Dev User <dev@example.com>`, seeded PR and CI answers), so they show what mrm actually draws. Rebuild them after changing anything visible:
@@ -150,10 +149,21 @@ task docs:images    # Linux: needs python3 and util-linux script
 | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
 | `status.svg`, `sync.svg`               | `mrm status` / `mrm sync` run under `script` for colour, then `src/term2svg.py ansi`                                                  |
 | `tui.svg`, `tui-detail.svg`            | `internal/tui/screenshot_test.go` dumps a frame of the real TUI (skipped unless `MRM_SCREENSHOT` is set), then `src/term2svg.py grid` |
+| `demo.gif`                             | `task docs:demo`, below                                                                                                               |
 | `how-it-works.svg`, `sync-rules.svg`   | `src/diagrams.py` - edit the text there when behaviour changes                                                                        |
 | `web-overview-*.png`, `web-repo-*.png` | by hand, below                                                                                                                        |
 
 The SVGs follow the reader's light or dark theme (`prefers-color-scheme`) and place every character on a grid, so they line up whatever monospace font the reader has.
+
+The README's recording is made separately, with [VHS](https://github.com/charmbracelet/vhs) in Docker:
+
+```bash
+task docs:demo
+```
+
+- `src/demo.tape` is the script: what is typed, and how long each step stays up
+- the demo fleet is built inside the container, which has no network, so nothing from your machine can show up in it
+- `src/demo-ssh.sh` stands in for ssh and serves the fleet's remotes, so the sync in it is a real one
 
 Web screenshots: build a demo fleet with `bash docs/images/src/demo.sh /tmp/mrm-demo github`, then run `mrm --web` against it with `HOME`, `GIT_CONFIG_NOSYSTEM=1` and the `XDG_*` variables pointing into `/tmp/mrm-demo` (as `mrm_in` in `src/make.sh` does). Take each page at 1280 px wide, 1.5x, once with the browser in light mode and once in dark: Overview 1280 x 1000, the `services/web` Repo page 1280 x 500. Save them as `docs/images/web-{overview,repo}-{light,dark}.png`, reduced to a 256-colour palette (about 40-85 KB each).
 
