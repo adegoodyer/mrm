@@ -40,6 +40,7 @@ internal/
   term/                 ANSI colour, padding, live progress line
   logger/               zap JSON log in the state dir
   gittest/              test fixtures: bare remote + seed + clones
+tools/                  go.mod of its own that pins govulncheck
 docs/                   user guide, spec, UAT, roadmap
   images/               README and user guide pictures; src/ holds what makes them (see Docs Images)
 ```
@@ -63,6 +64,7 @@ docs/                   user guide, spec, UAT, roadmap
 ```bash
 task              # list
 task check        # gofmt check + vet + race tests - run before committing
+task vuln         # known vulnerabilities the code can reach
 task build        # bin/mrm
 task install      # go install: replaces the mrm on your PATH with this checkout
 task test:smoke ROOT=~/work   # doctor, status, sync --dry-run in a folder of clones (fetches; changes no branches)
@@ -102,6 +104,7 @@ UAT criteria marked `[A]` in [docs/02-user-acceptance-tests.md](docs/02-user-acc
 Releases are automatic; nothing here needs doing by hand.
 
 - **CI** ([ci.yml](.github/workflows/ci.yml)) on every PR and push to master: `task check`, `go mod tidy -diff`, `task release:check` and `task release:snapshot` (all four archives). Tools come from [mise.toml](mise.toml) - the same Go, Task and GoReleaser locally and in CI.
+- **Vulnerabilities** ([vulnerabilities.yml](.github/workflows/vulnerabilities.yml)) on every PR and every Friday: `task vuln`, which fails only on ones mrm's code can reach. Renovate skips indirect modules, so update those by hand: `go get <module>@<fixed version> && go mod tidy`, and a Security line in the CHANGELOG. A failed scan stops Renovate merging, but not a release; if the fixes come in separate PRs each fails on the other's, so merge them by hand.
 - **Renovate** keeps dependencies current and merges its own PRs (majors excepted) once CI passes - see [Renovate](#renovate).
 - **Release** ([release.yml](.github/workflows/release.yml)) Mondays 08:00 UTC: if master has anything since the last tag - `[Unreleased]` notes, go.mod versions, the Go version in mise.toml - [release.py](.github/scripts/release.py) picks the version, moves the notes into a dated section (dependency and Go changes added under Changed), commits `release X.Y.Z` and tags `vX.Y.Z`; the workflow pushes both, publishes the GitHub release (linux/darwin amd64/arm64 archives, that version's CHANGELOG section as notes) and tells the Go module proxy. `task check` runs first in a job that can't write to the repo, as the tests run dependencies' code; the release job builds the commit that passed, and stops without pushing if master has moved since.
 
@@ -118,6 +121,7 @@ Self-hosted [Renovate](https://docs.renovatebot.com/), not the hosted Mend app: 
 | File                 | What                                                                                                                |
 | -------------------- | ------------------------------------------------------------------------------------------------------------------- |
 | `go.mod`, `go.sum`   | module versions, then `go mod tidy`; a major also rewrites the import paths. Minor and patch updates come as one PR |
+| `tools/go.mod`       | govulncheck, in the same PR as the module updates                                                                   |
 | `mise.toml`          | Go (what builds the release binaries), Task, GoReleaser                                                             |
 | `.github/workflows/` | the actions, pinned to a commit SHA with the version in a comment - Renovate moves both                             |
 

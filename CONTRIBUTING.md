@@ -20,7 +20,7 @@ Bug reports, feature requests and pull requests are welcome.
 - Before pushing:
 
   ```bash
-  task check
+  task check && task vuln
   ```
 
 ## Licence

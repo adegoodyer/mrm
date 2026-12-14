@@ -5,5 +5,5 @@
 ## Checklist
 
 - [ ] Tests added or updated
-- [ ] `task check` passes
+- [ ] `task check && task vuln` pass
 - [ ] A line in `CHANGELOG.md` for a user-visible change
