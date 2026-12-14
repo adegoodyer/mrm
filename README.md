@@ -31,6 +31,7 @@ Linux and macOS (amd64, arm64), and Windows through WSL.
 - [Commands](#commands)
 - [How It Works](#how-it-works)
 - [Learn More](#learn-more)
+- [Contributing](#contributing)
 - [License](#license)
 
 ## Install
@@ -235,6 +236,9 @@ The [user guide](docs/user-guide.md) covers everything in depth:
 - [Troubleshooting](docs/user-guide.md#troubleshooting) - common problems and their fixes
 
 For how mrm is designed and built: the [specification](docs/01-specification.md), the [user acceptance tests](docs/02-user-acceptance-tests.md), the [roadmap](docs/03-roadmap.md), the [developer notes](README-dev.md) and the [changelog](CHANGELOG.md).
+
+## Contributing
+Bug reports and pull requests are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md). Report a security vulnerability privately, as [SECURITY.md](SECURITY.md) says, not in a public issue.
 
 ## License
 [MIT](LICENSE)
