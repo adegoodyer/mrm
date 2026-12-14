@@ -3,6 +3,7 @@
 **Mass repo manager** - see every git repo on your machine at once, and bring them all up to date safely, in parallel, from the terminal or the browser.
 
 [![CI](https://github.com/adegoodyer/mrm/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/adegoodyer/mrm/actions/workflows/ci.yml)
+[![Vulnerabilities](https://github.com/adegoodyer/mrm/actions/workflows/vulnerabilities.yml/badge.svg?branch=master)](https://github.com/adegoodyer/mrm/actions/workflows/vulnerabilities.yml)
 [![Release](https://img.shields.io/github/v/release/adegoodyer/mrm)](https://github.com/adegoodyer/mrm/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/adegoodyer/mrm/total)](https://github.com/adegoodyer/mrm/releases)
 [![Go version](https://img.shields.io/github/go-mod/go-version/adegoodyer/mrm)](go.mod)
