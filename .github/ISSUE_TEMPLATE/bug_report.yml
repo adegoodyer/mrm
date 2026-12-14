@@ -1,0 +1,43 @@
+name: Bug report
+description: Something in mrm doesn't work as expected
+labels: [bug]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: mrm version
+      description: Output of `mrm --version`
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Operating system and git version
+      placeholder: e.g. Ubuntu 26.04 on WSL, git 2.52
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where it happens
+      options:
+        - Command line
+        - Interactive view
+        - Web UI
+        - Scheduled sync
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: What you did, and the output
+      description: The command and its full output, or what you pressed and saw. `mrm doctor` helps too. Remove tokens, emails and private repository names.
+      render: console
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+    validations:
+      required: true
