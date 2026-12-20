@@ -2,13 +2,13 @@
 """Render terminal output as an SVG terminal window for the docs.
 
 Input is either text with ANSI SGR colours (from `script -qc "mrm status"`)
-or a JSON cell grid dumped from the TUI's simulated screen. The SVG follows
-the reader's light or dark theme (prefers-color-scheme) and positions every
-character on the grid, so columns stay aligned whatever monospace font
-the reader's system has, and whatever it substitutes for arrows.
+or a JSON cell grid dumped from the TUI's simulated screen. Writes <out>-light.svg
+and <out>-dark.svg. Every character is positioned on the grid, so columns stay
+aligned whatever monospace font the reader's system has, and whatever it
+substitutes for arrows.
 
-    term2svg.py ansi <in.txt> <out.svg> --title "mrm status" [--prompt "mrm status"]
-    term2svg.py grid <in.json> <out.svg> --title "mrm"
+    term2svg.py ansi <in.txt> <out> --title "mrm status" [--prompt "mrm status"]
+    term2svg.py grid <in.json> <out> --title "mrm"
 """
 import argparse
 import html
@@ -17,18 +17,21 @@ import re
 
 CW, LH, FS, PADX, PADY, BAR = 8.4, 19, 14, 18, 14, 34
 
-# Terminal palette per theme: default fg/bg, then ANSI 0-7 by name.
+# Terminal palette per theme: default fg/bg, then ANSI 1-7. One file per theme,
+# for the reason given in diagrams.py.
+COLOURS = {
+    "light": """
+  .bg{fill:#f6f8fa} .bar{fill:#dfe5eb} .edge{stroke:#afb8c1} .t{fill:#1f2328}
+  .title{fill:#4a535d} .dim{fill:#59636e} .c1{fill:#b3141f} .c2{fill:#116329}
+  .c3{fill:#7d4e00} .c4{fill:#0757ba} .c5{fill:#6639ba} .c6{fill:#0f5c63} .c7{fill:#59636e}
+  .rev{fill:#1f2328} .revt{fill:#ffffff}""",
+    "dark": """
+  .bg{fill:#151b23} .bar{fill:#2a323c} .edge{stroke:#4b545f} .t{fill:#f0f6fc}
+  .title{fill:#b1bac4} .dim{fill:#a3adb8} .c1{fill:#ff8e86} .c2{fill:#56d364}
+  .c3{fill:#e3b341} .c4{fill:#79c0ff} .c5{fill:#d2a8ff} .c6{fill:#56d4dd} .c7{fill:#a3adb8}
+  .rev{fill:#f0f6fc} .revt{fill:#151b23}""",
+}
 STYLE = """
-  .bg{fill:#ffffff} .bar{fill:#eef1f4} .edge{stroke:#d0d7de} .t{fill:#1f2328}
-  .title{fill:#59636e} .dim{fill:#6e7781} .c1{fill:#cf222e} .c2{fill:#1a7f37}
-  .c3{fill:#9a6700} .c4{fill:#0969da} .c5{fill:#8250df} .c6{fill:#1b7c83} .c7{fill:#6e7781}
-  .rev{fill:#1f2328} .revt{fill:#ffffff} .hdr{fill:#0969da}
-  @media (prefers-color-scheme: dark){
-    .bg{fill:#0d1117} .bar{fill:#161b22} .edge{stroke:#30363d} .t{fill:#e6edf3}
-    .title{fill:#9198a1} .dim{fill:#8b949e} .c1{fill:#ff7b72} .c2{fill:#3fb950}
-    .c3{fill:#d29922} .c4{fill:#58a6ff} .c5{fill:#bc8cff} .c6{fill:#39c5cf} .c7{fill:#8b949e}
-    .rev{fill:#e6edf3} .revt{fill:#0d1117} .hdr{fill:#58a6ff}
-  }
   text{font-family:ui-monospace,"SF Mono","Cascadia Mono","JetBrains Mono",Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:14px;white-space:pre}
   .b{font-weight:700}
 """
@@ -109,14 +112,14 @@ def runs(row):
     return out
 
 
-def render(rows, title, prompt=None, cols=None):
+def render(rows, title, colours, prompt=None, cols=None):
     if prompt is not None:
         rows = [[("$", "dim", False), (" ", "t", False)] + [(c, "t", True) for c in prompt], []] + rows
     cols = cols or max((len(r) for r in rows), default=40)
     w = round(PADX * 2 + cols * CW)
     h = round(BAR + PADY * 2 + len(rows) * LH)
     o = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="{html.escape(title)}">',
-         f"<title>{html.escape(title)}</title><style>{STYLE}</style>",
+         f"<title>{html.escape(title)}</title><style>{colours}{STYLE}</style>",
          f'<rect class="bg edge" x="0.5" y="0.5" width="{w - 1}" height="{h - 1}" rx="8"/>',
          f'<path class="bar" d="M8.5 .5h{w - 17}a8 8 0 0 1 8 8V{BAR}H.5V8.5a8 8 0 0 1 8-8z"/>',
          f'<line class="edge" x1="0" y1="{BAR}" x2="{w}" y2="{BAR}"/>']
@@ -160,7 +163,9 @@ def main():
         data = json.load(open(a.src, encoding="utf-8"))
         rows, cols = parse_grid(data), data["cols"]
     rows = rows[a.skip:]
-    open(a.out, "w", encoding="utf-8").write(render(rows, a.title, a.prompt, cols))
+    for theme, colours in COLOURS.items():
+        with open(f"{a.out}-{theme}.svg", "w", encoding="utf-8") as f:
+            f.write(render(rows, a.title, colours, a.prompt, cols))
 
 
 if __name__ == "__main__":

@@ -3,23 +3,27 @@
 
     diagrams.py <out dir>
 
-Writes how-it-works.svg and sync-rules.svg. Both follow the reader's light
-or dark theme (prefers-color-scheme) and use system fonts only.
+Writes how-it-works and sync-rules, each as a -light.svg and a -dark.svg,
+with system fonts only.
 """
 import html
 import sys
 
+# GitHub picks the file for the theme it's showing. One file that asks the browser
+# (prefers-color-scheme) gets the system's theme, which may be the other one.
+COLOURS = {
+    "light": """
+  .bg{fill:#eef2f6;stroke:#c4cdd6} .card{fill:#ffffff;stroke:#afb8c1} .hi{fill:#d3ecff;stroke:#2f81d6}
+  .t{fill:#1f2328} .m{fill:#4a535d} .ln{stroke:#6e7781;fill:none} .ah{fill:#6e7781}
+  .ok{fill:#116329} .warn{fill:#7d4e00} .bad{fill:#b3141f} .neu{fill:#4a535d}
+  .okb{fill:#c5f2d0} .warnb{fill:#ffeba3} .badb{fill:#ffd5d2} .neub{fill:#d8dfe6}""",
+    "dark": """
+  .bg{fill:#151b23;stroke:#3d444d} .card{fill:#232a33;stroke:#4b545f} .hi{fill:#123a66;stroke:#4493f8}
+  .t{fill:#f0f6fc} .m{fill:#b1bac4} .ln{stroke:#8b949e;fill:none} .ah{fill:#8b949e}
+  .ok{fill:#56d364} .warn{fill:#e3b341} .bad{fill:#ff8e86} .neu{fill:#b1bac4}
+  .okb{fill:#16381f} .warnb{fill:#3d2e0a} .badb{fill:#4a1c1f} .neub{fill:#343d48}""",
+}
 STYLE = """
-  .bg{fill:#ffffff;stroke:#d0d7de} .card{fill:#f6f8fa;stroke:#d0d7de} .hi{fill:#ddf4ff;stroke:#54aeff}
-  .t{fill:#1f2328} .m{fill:#59636e} .ln{stroke:#8c959f;fill:none} .ah{fill:#8c959f}
-  .ok{fill:#1a7f37} .warn{fill:#9a6700} .bad{fill:#cf222e} .acc{fill:#0969da} .neu{fill:#59636e}
-  .okb{fill:#dafbe1} .warnb{fill:#fff8c5} .badb{fill:#ffebe9} .neub{fill:#eaeef2} .accb{fill:#ddf4ff}
-  @media (prefers-color-scheme: dark){
-    .bg{fill:#0d1117;stroke:#30363d} .card{fill:#161b22;stroke:#30363d} .hi{fill:#0c2d4b;stroke:#1f6feb}
-    .t{fill:#e6edf3} .m{fill:#9198a1} .ln{stroke:#6e7681} .ah{fill:#6e7681}
-    .ok{fill:#3fb950} .warn{fill:#d29922} .bad{fill:#ff7b72} .acc{fill:#58a6ff} .neu{fill:#9198a1}
-    .okb{fill:#12261e} .warnb{fill:#2b2111} .badb{fill:#2d1517} .neub{fill:#21262d} .accb{fill:#0c2d4b}
-  }
   text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif;font-size:14px}
   .mono{font-family:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:13px}
   .h{font-weight:600} .s{font-size:12.5px} .xl{font-size:16px;font-weight:600}
@@ -66,11 +70,13 @@ class SVG:
         self.rich(x + 14, y + 20, [(glyph + "  ", tone + " h"), (label, "t")])
 
     def write(self, path):
-        head = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{self.w}" height="{self.h}" '
-                f'viewBox="0 0 {self.w} {self.h}" role="img" aria-label="{esc(self.title)}">'
-                f"<title>{esc(self.title)}</title><style>{STYLE}</style>"
-                f'<rect class="bg" x="0.5" y="0.5" width="{self.w - 1}" height="{self.h - 1}" rx="10"/>')
-        open(path, "w", encoding="utf-8").write(head + "\n" + "\n".join(self.o) + "\n</svg>\n")
+        for theme, colours in COLOURS.items():
+            head = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{self.w}" height="{self.h}" '
+                    f'viewBox="0 0 {self.w} {self.h}" role="img" aria-label="{esc(self.title)}">'
+                    f"<title>{esc(self.title)}</title><style>{colours}{STYLE}</style>"
+                    f'<rect class="bg" x="0.5" y="0.5" width="{self.w - 1}" height="{self.h - 1}" rx="10"/>')
+            with open(f"{path}-{theme}.svg", "w", encoding="utf-8") as f:
+                f.write(head + "\n" + "\n".join(self.o) + "\n</svg>\n")
 
 
 def how_it_works(path):
@@ -109,7 +115,7 @@ def how_it_works(path):
     # Bottom: what is around it, under the column it belongs to
     boxes = [(24, 230, "Around a sync", ["systemd timer runs mrm sync", "post_sync hooks · Gotify / ntfy"]),
              (324, 232, "Cache and history", ["status.json · runs.jsonl · mrm.log", "in your XDG cache and state dirs"]),
-             (626, 230, "Forges (optional)", ["read-only API tokens: open PRs,", "CI state, org repo lists"])]
+             (626, 230, "VCS hosts (optional)", ["read-only API tokens: open PRs,", "CI state, org repo lists"])]
     for x, w, title, lines in boxes:
         s.rect(x, 318, w, 88)
         s.text(x + 16, 346, title, "t h")
@@ -140,7 +146,7 @@ def sync_rules(path):
     s = SVG(880, h, "What mrm sync does to each repo, in order")
     s.text(24, 44, "What sync does to each repo", "t xl")
     s.text(24, 66, "8 repos at a time. The first question that matches decides what happens.", "m")
-    s.rect(24, 80, 832, 30, "accb", 6)
+    s.rect(24, 80, 832, 30, "hi", 6)
     s.rich(40, 100, [("git fetch --prune origin", "t mono h"), ("   then origin/HEAD is re-checked at most once a day", "m s")])
     y = top
     for i, ((q, notes, glyph, label, tone), bh) in enumerate(zip(rows, heights)):
@@ -164,5 +170,5 @@ def sync_rules(path):
 
 if __name__ == "__main__":
     out = sys.argv[1] if len(sys.argv) > 1 else "."
-    how_it_works(f"{out}/how-it-works.svg")
-    sync_rules(f"{out}/sync-rules.svg")
+    how_it_works(f"{out}/how-it-works")
+    sync_rules(f"{out}/sync-rules")

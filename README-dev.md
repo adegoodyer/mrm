@@ -149,15 +149,17 @@ The pictures in the README and the [user guide](docs/user-guide.md) are mrm's re
 task docs:images    # Linux: needs python3 and util-linux script
 ```
 
-| Image                                  | Made by                                                                                                                               |
-| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `status.svg`, `sync.svg`               | `mrm status` / `mrm sync` run under `script` for colour, then `src/term2svg.py ansi`                                                  |
-| `tui.svg`, `tui-detail.svg`            | `internal/tui/screenshot_test.go` dumps a frame of the real TUI (skipped unless `MRM_SCREENSHOT` is set), then `src/term2svg.py grid` |
-| `demo.gif`                             | `task docs:demo`, below                                                                                                               |
-| `how-it-works.svg`, `sync-rules.svg`   | `src/diagrams.py` - edit the text there when behaviour changes                                                                        |
-| `web-overview-*.png`, `web-repo-*.png` | by hand, below                                                                                                                        |
+| Image                                    | Made by                                                                                                                               |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `status-*.svg`, `sync-*.svg`             | `mrm status` / `mrm sync` run under `script` for colour, then `src/term2svg.py ansi`                                                  |
+| `tui-*.svg`, `tui-detail-*.svg`          | `internal/tui/screenshot_test.go` dumps a frame of the real TUI (skipped unless `MRM_SCREENSHOT` is set), then `src/term2svg.py grid` |
+| `demo.gif`                               | `task docs:demo`, below                                                                                                               |
+| `how-it-works-*.svg`, `sync-rules-*.svg` | `src/diagrams.py` - edit the text there when behaviour changes                                                                        |
+| `web-overview-*.png`, `web-repo-*.png`   | by hand, below                                                                                                                        |
 
-The SVGs follow the reader's light or dark theme (`prefers-color-scheme`) and place every character on a grid, so they line up whatever monospace font the reader has.
+Each SVG is drawn twice, as `<name>-light.svg` and `<name>-dark.svg`, and the docs show it with a `<picture>` element so that GitHub picks the file for the theme it's showing. A single SVG that uses `prefers-color-scheme` gets the system's theme instead, which is the wrong one for anyone whose GitHub theme is different. The colours for each theme are in `COLOURS` at the top of `src/diagrams.py` and `src/term2svg.py`.
+
+The terminal pictures place every character on a grid, so they line up whatever monospace font the reader has.
 
 The README's recording is made separately, with [VHS](https://github.com/charmbracelet/vhs) in Docker:
 

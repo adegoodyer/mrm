@@ -288,7 +288,10 @@ A literal `token:` is refused with a hint. Secrets are sent in request headers, 
 ## Status
 `mrm status` reads every repo's state from git - nothing is fetched or changed - and prints one line each, under a heading per workspace:
 
-![mrm status](images/status.svg)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/status-dark.svg">
+  <img src="images/status-light.svg" alt="mrm status">
+</picture>
 
 Columns: state glyph, name (`group/name`), current branch, ahead `↑` and behind `↓` its upstream, changes (`S` staged, `M` modified, `U` conflicted, `?` untracked), age of the last commit, then notes. The last line counts repos by state.
 
@@ -302,11 +305,17 @@ Reading status took about half a second for 86 repos on a laptop. The result is 
 ## Syncing
 `mrm sync` fetches every repo and fast-forwards what is safe to, 8 at a time (the ones that were slowest last time first, so a slow VCS host doesn't hold up the end), with a live line for each repo as it finishes and a summary at the end:
 
-![mrm sync](images/sync.svg)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/sync-dark.svg">
+  <img src="images/sync-light.svg" alt="mrm sync">
+</picture>
 
 For each repo, the first rule that matches decides what happens:
 
-![What sync does](images/sync-rules.svg)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/sync-rules-dark.svg">
+  <img src="images/sync-rules-light.svg" alt="What sync does">
+</picture>
 
 - **Fast-forward only.** A branch only moves if it is strictly behind; anything else is left exactly as it was. mrm never stashes, resets, rebases, makes a merge commit, forces anything or deletes a branch during a sync.
 - **Your branch stays put.** On a feature branch, the default branch is updated in place (`git fetch . origin/main:main`, no checkout), so it's current when you switch back. Your branch moves only with `ff_current`.
@@ -389,7 +398,10 @@ mrm status -f "is:not-default group:services"
 ## The Interactive View
 `mrm` on a terminal opens it (`mrm -w work -f is:dirty` starts on a workspace and filter). Piped, or with `--json`, `mrm` prints `mrm status` instead. It opens at once from the cache, then reads every repo again in the background; with `tui.fetch_on_start: true` it fetches too. It reopens where you left it - the same workspace, collapsed groups and detail pane, kept in `~/.local/state/mrm/tui.json` - unless `-w` picks a workspace.
 
-![The interactive view](images/tui.svg)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/tui-dark.svg">
+  <img src="images/tui-light.svg" alt="The interactive view">
+</picture>
 
 - **Targets.** Sync (`s`), fetch (`f`), delete (`d`) and the browser keys (`o` `p` `P` `b`) act on the marked repos; with none marked, on the group under the cursor (on a header) or the repo under it. Opening more than 5 pages asks first. Marks clear once a sync or fetch starts. The other keys (`enter`, `e`, `t`, `l`, `L`) act on the repo under the cursor.
 - **Deleting repos.** `d` moves the targets' folders to your trash (`~/.local/share/Trash` on Linux and WSL, `~/.Trash` on macOS), so you can restore them from a file manager or by moving them back. First mrm reads each repo again and shows one confirmation listing them, flagging any with work that exists only on this machine - unpushed commits, uncommitted changes, untracked files, stashes; `y` goes ahead, `n` or `esc` cancels. It never touches a workspace root or a folder that isn't a git repo, and waits while a sync runs. Each move goes in the history, so the web UI's Activity page shows which repos went and where they are in the trash. A repo on another drive than your home (a Windows drive on WSL) goes to that drive's trash through `gio`, when it is installed.
@@ -428,7 +440,10 @@ mrm status -f "is:not-default group:services"
 
 The **detail pane** (`l`) shows the repo's path and web address, branch and upstream, the default branch, the last run's outcome, open PRs and CI (with [tokens](#pull-requests-and-ci)), every branch with its tracking, stashes, and the last 12 commits:
 
-![The detail pane](images/tui-detail.svg)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/tui-detail-dark.svg">
+  <img src="images/tui-detail-light.svg" alt="The detail pane">
+</picture>
 
 Colours come from your terminal's palette, so light and dark themes both work. Under `NO_COLOR` or `--no-color`, bold, dim and reverse still carry the meaning. It works from 80 x 24.
 

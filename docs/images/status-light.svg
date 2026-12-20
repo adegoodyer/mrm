@@ -1,15 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="935" height="366" viewBox="0 0 935 366" role="img" aria-label="mrm status">
 <title>mrm status</title><style>
-  .bg{fill:#ffffff} .bar{fill:#eef1f4} .edge{stroke:#d0d7de} .t{fill:#1f2328}
-  .title{fill:#59636e} .dim{fill:#6e7781} .c1{fill:#cf222e} .c2{fill:#1a7f37}
-  .c3{fill:#9a6700} .c4{fill:#0969da} .c5{fill:#8250df} .c6{fill:#1b7c83} .c7{fill:#6e7781}
-  .rev{fill:#1f2328} .revt{fill:#ffffff} .hdr{fill:#0969da}
-  @media (prefers-color-scheme: dark){
-    .bg{fill:#0d1117} .bar{fill:#161b22} .edge{stroke:#30363d} .t{fill:#e6edf3}
-    .title{fill:#9198a1} .dim{fill:#8b949e} .c1{fill:#ff7b72} .c2{fill:#3fb950}
-    .c3{fill:#d29922} .c4{fill:#58a6ff} .c5{fill:#bc8cff} .c6{fill:#39c5cf} .c7{fill:#8b949e}
-    .rev{fill:#e6edf3} .revt{fill:#0d1117} .hdr{fill:#58a6ff}
-  }
+  .bg{fill:#f6f8fa} .bar{fill:#dfe5eb} .edge{stroke:#afb8c1} .t{fill:#1f2328}
+  .title{fill:#4a535d} .dim{fill:#59636e} .c1{fill:#b3141f} .c2{fill:#116329}
+  .c3{fill:#7d4e00} .c4{fill:#0757ba} .c5{fill:#6639ba} .c6{fill:#0f5c63} .c7{fill:#59636e}
+  .rev{fill:#1f2328} .revt{fill:#ffffff}
   text{font-family:ui-monospace,"SF Mono","Cascadia Mono","JetBrains Mono",Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:14px;white-space:pre}
   .b{font-weight:700}
 </style>
