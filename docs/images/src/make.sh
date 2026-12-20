@@ -43,9 +43,9 @@ tui() { # <out.json> <keys> <WxH>
 tui "$TMP/tui.json" "Gkkk__" 100x17        # two repos marked, cursor below
 tui "$TMP/tui-detail.json" "Gl" 120x22     # the detail pane on services/web
 
-python3 "$SRC/term2svg.py" ansi "$TMP/status.ansi" "$IMG/status.svg" --title "mrm status" --prompt "mrm status"
-python3 "$SRC/term2svg.py" ansi "$TMP/sync.ansi" "$IMG/sync.svg" --title "mrm sync" --prompt "mrm sync"
-python3 "$SRC/term2svg.py" grid "$TMP/tui.json" "$IMG/tui.svg" --title "mrm"
-python3 "$SRC/term2svg.py" grid "$TMP/tui-detail.json" "$IMG/tui-detail.svg" --title "mrm  (l: detail pane)"
+python3 "$SRC/term2svg.py" ansi "$TMP/status.ansi" "$IMG/status" --title "mrm status" --prompt "mrm status"
+python3 "$SRC/term2svg.py" ansi "$TMP/sync.ansi" "$IMG/sync" --title "mrm sync" --prompt "mrm sync"
+python3 "$SRC/term2svg.py" grid "$TMP/tui.json" "$IMG/tui" --title "mrm"
+python3 "$SRC/term2svg.py" grid "$TMP/tui-detail.json" "$IMG/tui-detail" --title "mrm  (l: detail pane)"
 python3 "$SRC/diagrams.py" "$IMG"
 echo "wrote $(ls "$IMG"/*.svg | wc -l) SVGs to docs/images"

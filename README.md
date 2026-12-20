@@ -99,7 +99,12 @@ mrm sync --dry-run
 mrm sync
 ```
 
-<p align="center"><img src="docs/images/sync.svg" alt="mrm sync: four repos fast-forwarded, four already current, one skipped because it diverged, listed under Needs attention"></p>
+<p align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/sync-dark.svg">
+  <img src="docs/images/sync-light.svg" alt="mrm sync: four repos fast-forwarded, four already current, one skipped because it diverged, listed under Needs attention">
+</picture>
+</p>
 
 Anything skipped is listed under **Needs attention** with the reason, and the exit code is `2`. Fix those by hand (or in [lazygit](https://github.com/jesseduffield/lazygit)) and run `mrm sync` again.
 
@@ -113,7 +118,12 @@ mrm --web           # the web UI in your browser
 That's the daily loop: `mrm`, look, `s` to sync, deal with what needs attention.
 
 ## Reading the Status
-<p align="center"><img src="docs/images/status.svg" alt="mrm status: one line per repo across two workspaces, showing repos that are behind, diverged, unpushed and dirty, with open pull requests and a failing CI"></p>
+<p align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/status-dark.svg">
+  <img src="docs/images/status-light.svg" alt="mrm status: one line per repo across two workspaces, showing repos that are behind, diverged, unpushed and dirty, with open pull requests and a failing CI">
+</picture>
+</p>
 
 Each line is one repo: its state, name, current branch, commits ahead (`↑`) and behind (`↓`) its upstream, uncommitted changes, the age of the last commit, and notes.
 
@@ -130,7 +140,12 @@ Each line is one repo: its state, name, current branch, commits ahead (`↑`) an
 Changes are counted as `S` staged, `M` modified, `U` conflicted and `?` untracked. Notes add what the glyph can't say: `stash`, `on feature/x, default main 3↓`, `2 unpushed`, `upstream-gone`, `stale-branches`, open PRs and a failing CI. The [user guide](docs/user-guide.md#states-and-flags) lists every one.
 
 ## What Sync Does
-<p align="center"><img src="docs/images/sync-rules.svg" alt="The sync decision ladder: fetch, then for each repo the first matching rule decides - fetch failed, operation in progress, detached HEAD, on another branch, not behind, diverged, dirty, or clean and behind, which is fast-forwarded"></p>
+<p align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/sync-rules-dark.svg">
+  <img src="docs/images/sync-rules-light.svg" alt="The sync decision ladder: fetch, then for each repo the first matching rule decides - fetch failed, operation in progress, detached HEAD, on another branch, not behind, diverged, dirty, or clean and behind, which is fast-forwarded">
+</picture>
+</p>
 
 In short: if a fast-forward is safe, mrm does it; otherwise it leaves the repo exactly as it was and tells you why. When you're on a feature branch, your branch stays put, and the default branch is still brought up to date in place, so it's current when you switch back. The [user guide](docs/user-guide.md#sync-step-by-step) lists the exact git commands, and [how sync compares with `git pull`](docs/user-guide.md#compared-with-git-pull) when you have local changes.
 
@@ -139,7 +154,12 @@ In short: if a fast-forward is safe, mrm does it; otherwise it leaves the repo e
 
 Mark repos with `space` (or a whole group on its header), then `s` to sync or `f` to fetch them; with nothing marked, the action applies to the group or repo under the cursor. `/` filters as you type, `!` shows only what needs attention, `←` `→` step through workspaces, and `enter` hands off to lazygit in that repo. `o`, `p`, `P` and `b` open the repo, its pull requests, its pipelines and its branch in your browser, `L` shows the commit graph, and `ctrl+k` opens a command palette with everything else. The mouse works too, and mrm reopens where you left it. `l` opens a detail pane:
 
-<p align="center"><img src="docs/images/tui-detail.svg" alt="The detail pane for one repo: path, web address, state, branch and upstream, changes, pull requests, CI failed with a link, branches and recent commits"></p>
+<p align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/tui-detail-dark.svg">
+  <img src="docs/images/tui-detail-light.svg" alt="The detail pane for one repo: path, web address, state, branch and upstream, changes, pull requests, CI failed with a link, branches and recent commits">
+</picture>
+</p>
 
 All the keys are in the [user guide](docs/user-guide.md#the-interactive-view), or press `?`.
 
@@ -211,7 +231,12 @@ mrm status -f "branch:feature/* host:gitlab"
 ```
 
 ## How It Works
-<p align="center"><img src="docs/images/how-it-works.svg" alt="How mrm fits together: workspaces in the config are discovered; one engine runs git with no prompts and a timeout; the CLI, the interactive view and the web UI show the results; a cache and history are kept in XDG folders; GitHub, GitLab and the rest are asked optionally for PRs and CI; timers, hooks and notifications run around a sync"></p>
+<p align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/how-it-works-dark.svg">
+  <img src="docs/images/how-it-works-light.svg" alt="How mrm fits together: workspaces in the config are discovered; one engine runs git with no prompts and a timeout; the CLI, the interactive view and the web UI show the results; a cache and history are kept in XDG folders; GitHub, GitLab and the rest are asked optionally for PRs and CI; timers, hooks and notifications run around a sync">
+</picture>
+</p>
 
 mrm runs the `git` you already have, with your ssh keys and credentials, so anything you can `git fetch` by hand it can too. Prompts are switched off and every git command has a timeout, so a repo that wants a password fails with a plain reason instead of hanging the run. It keeps its files in the standard places:
 
