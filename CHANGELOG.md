@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-21
+
+### Changed
+- Dependency updates: `golang.org/x/term` v0.48.0 to v0.49.0, and 1 indirect module.
+
 ## [0.6.0] - 2026-12-14
 
 ### Changed
