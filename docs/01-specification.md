@@ -3,9 +3,12 @@
 - [Specification](#specification)
   - [Purpose](#purpose)
   - [Scope](#scope)
+  - [Domain Model](#domain-model)
+    - [Concepts](#concepts)
+    - [Records](#records)
+    - [Where It Is Kept](#where-it-is-kept)
   - [Architecture](#architecture)
   - [Decisions](#decisions)
-  - [Concepts](#concepts)
   - [Status](#status)
   - [Sync](#sync)
   - [Filters](#filters)
@@ -54,6 +57,51 @@ Anyone who works across many repositories - dozens for a team's services, more a
 | notifications after a headless sync; a scheduled sync                                  |                                                                            |
 | JSON output and exit codes for scripts                                                 |                                                                            |
 
+## Domain Model
+mrm keeps no database. It finds repos on disk on every run from the roots in the config and keeps what it learns about them in a few JSON files. This section covers the concepts, the records built from them and the file each record lives in, because every other section reads or writes them.
+
+### Concepts
+The things mrm works with. They come from the config and from what it finds on disk:
+
+| Term      | Meaning                                                                                                                                     |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| workspace | a named set of roots with its own sync policy, e.g. `work` (`~/work`) and `personal` (`~/src`)                                              |
+| root      | a folder scanned for repos, down to `depth` (default 3)                                                                                     |
+| repo      | a folder containing `.git`. Discovery **does not descend into a repo**, so submodules and `.worktrees/` inside it are not listed separately |
+| group     | the folders between the root and the repo (`platform` for `~/work/platform/billing-api`) or `group:` from the config; empty for neither     |
+| tag       | free labels from config (`backend`, `terraform`), matched by repo name or path glob                                                         |
+| VCS host  | detected from the remote URL: GitHub, GitLab, Bitbucket, Gitea/Codeberg or unknown                                                          |
+
+Folders under a root that are not repos (`~/work/logs`, `~/work/scratch`) are ignored silently; group folders are walked.
+
+### Records
+What mrm builds from those concepts and what it writes down:
+
+| Record      | One for each                          | Fields                                                                                                                                                                                                                                          | Kept in                                               |
+| ----------- | ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| repo        | repo found under a root               | name, path, workspace, group, tags; from `repos:` in the config its overrides (default branch, remote, `sync: false`, the fast-forward options), which are never written out                                                                   | nowhere: found again on every run                     |
+| status      | repo                                  | branch and upstream, ahead/behind, working-tree counts, work at risk, last commit, last fetch with its time and error, remote URL and when it was read. [Status](#status) lists every field and how the primary state follows from them | `status.json`, by path                                |
+| result      | repo in one operation                 | outcome (`current`, `synced`, `fetched`, `would`, `excluded`, `skipped` or `failed`; `trashed`, `deleted` or `ok` for the other operations), reason, actions taken, warnings and duration                                                   | inside a run                                          |
+| run         | operation that changes something      | when it started and how long it took, the operation (`sync`, `fetch`, `trash`, `prune`, `exec`, `schedule` or `config`), dry run, detail (exec's command, the timer, the file written), workspaces and a result per repo                      | `runs.jsonl`, appended one line each ([History](#history)) |
+| host answer | repo whose VCS host mrm can ask       | open PRs (a lower bound past 100), CI state and its link, error and when it was asked                                                                                                                                                           | `hosts.json`, reused for `host_cache`                 |
+| TUI state   | machine                               | the last workspace, collapsed groups and whether the detail pane was open                                                                                                                                                                       | `tui.json`                                            |
+
+Status reads, `open` and handing off to lazygit, an editor or a shell change nothing, so they leave no run behind.
+
+### Where It Is Kept
+Every file follows the XDG variables, with the usual Linux default in brackets:
+
+| What             | Path                                                             |
+| ---------------- | ---------------------------------------------------------------- |
+| config           | `$XDG_CONFIG_HOME/mrm/config.yaml` (`~/.config/mrm/config.yaml`) |
+| run history, log | `$XDG_STATE_HOME/mrm/runs.jsonl`, `mrm.log`                      |
+| TUI state        | `$XDG_STATE_HOME/mrm/tui.json`                                   |
+| status cache     | `$XDG_CACHE_HOME/mrm/status.json`                                |
+| PR/CI cache      | `$XDG_CACHE_HOME/mrm/hosts.json`                                 |
+| sync lock        | `$XDG_RUNTIME_DIR/mrm/<workspace>.lock` (state dir if unset)     |
+
+The caches can be deleted at any time: the next run reads everything again. The run history is the only record of what mrm changed.
+
 ## Architecture
 ```
                   ┌──────────────────────── mrm (one binary) ────────────────────────┐
@@ -97,18 +145,6 @@ Recorded so they are not argued again. Revisit only if the reason stops holding.
 | Secrets | never in config: `*_cmd` (e.g. `pass show ...`) or `*_env` only | config files get copied and committed (considered: literal tokens) |
 | No config | the current directory is the only root (depth 3) | useful on first run and on other machines (considered: refuse to run) |
 | Name | **mrm** (decided 2026-10-14) | short; an npm package of the same name exists but only matters if both are on `PATH` (considered: gitfleet, herd) |
-
-## Concepts
-| Term      | Meaning                                                                                                                                     |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| workspace | a named set of roots with its own sync policy, e.g. `work` (`~/work`) and `personal` (`~/src`)                                              |
-| root      | a folder scanned for repos, down to `depth` (default 3)                                                                                     |
-| repo      | a folder containing `.git`. Discovery **does not descend into a repo**, so submodules and `.worktrees/` inside it are not listed separately |
-| group     | the folders between the root and the repo (`platform` for `~/work/platform/billing-api`), or `group:` from the config; empty for neither    |
-| tag       | free labels from config (`backend`, `terraform`), matched by repo name or path glob                                                         |
-| VCS host  | detected from the remote URL: GitHub, GitLab, Bitbucket, Gitea/Codeberg, or unknown                                                         |
-
-Folders under a root that are not repos (`~/work/logs`, `~/work/scratch`) are ignored silently; group folders are walked.
 
 ## Status
 Read with `git status --porcelain=v2 --branch --show-stash` plus `for-each-ref` for unpushed branches. No network unless fetching.
@@ -300,13 +336,7 @@ With a token for a host under `host_tokens`, mrm asks that host's API, read-only
 Exit code 2 when there is drift; `--json` for scripts.
 
 ## Configuration
-| What             | Path                                                             |
-| ---------------- | ---------------------------------------------------------------- |
-| config           | `$XDG_CONFIG_HOME/mrm/config.yaml` (`~/.config/mrm/config.yaml`) |
-| run history, log | `$XDG_STATE_HOME/mrm/runs.jsonl`, `mrm.log`                      |
-| status cache     | `$XDG_CACHE_HOME/mrm/status.json`                                |
-| PR/CI cache      | `$XDG_CACHE_HOME/mrm/hosts.json`                                 |
-| sync lock        | `$XDG_RUNTIME_DIR/mrm/<workspace>.lock` (state dir if unset)     |
+Where the file and everything else mrm writes is kept: [Domain Model - Where It Is Kept](#where-it-is-kept).
 
 Precedence: flags > config > defaults. The environment picks the file (`MRM_CONFIG`, below `-c`) and turns colour off (`NO_COLOR`); settings themselves come only from the file.
 
