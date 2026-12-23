@@ -41,7 +41,7 @@ internal/
   logger/               zap JSON log in the state dir
   gittest/              test fixtures: bare remote + seed + clones
 tools/                  go.mod of its own that pins govulncheck
-docs/                   user guide, spec, UAT, roadmap
+docs/                   user guide, spec, UAT, roadmap, adr/ (decision records)
   images/               README and user guide pictures; src/ holds what makes them (see Docs Images)
 ```
 

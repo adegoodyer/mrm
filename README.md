@@ -261,7 +261,7 @@ The [user guide](docs/user-guide.md) covers everything in depth:
 - [Scripting](docs/user-guide.md#scripting) - JSON output and exit codes
 - [Troubleshooting](docs/user-guide.md#troubleshooting) - common problems and their fixes
 
-For how mrm is designed and built: the [specification](docs/01-specification.md), the [user acceptance tests](docs/02-user-acceptance-tests.md), the [roadmap](docs/03-roadmap.md), the [developer notes](README-dev.md) and the [changelog](CHANGELOG.md).
+For how mrm is designed and built: the [specification](docs/01-specification.md), the [user acceptance tests](docs/02-user-acceptance-tests.md), the [roadmap](docs/03-roadmap.md), the [decision records](docs/adr/README.md), the [developer notes](README-dev.md) and the [changelog](CHANGELOG.md).
 
 ## Contributing
 Bug reports and pull requests are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md). Report a security vulnerability privately, as [SECURITY.md](SECURITY.md) says, not in a public issue.
