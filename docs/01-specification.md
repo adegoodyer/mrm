@@ -144,6 +144,15 @@ Recorded so they are not argued again. Revisit only if the reason stops holding.
 | Config format | **YAML** | the common config language of dev tooling (Taskfile, Helm, Kubernetes) (considered: TOML) |
 | Secrets | never in config: `*_cmd` (e.g. `pass show ...`) or `*_env` only | config files get copied and committed (considered: literal tokens) |
 | No config | the current directory is the only root (depth 3) | useful on first run and on other machines (considered: refuse to run) |
+| PR and CI counts | from the **VCS host APIs**, read-only, through mrm's own clients in `internal/forgeapi`; a host with no token is never contacted | [0012](adr/0012-vcs-host-apis-own-clients.md) |
+| Fast-forward a dirty repo | **opt-in per workspace** (`ff_dirty: true`), only when no edited file is also in the incoming changes | [0013](adr/0013-ff-dirty-opt-in.md) |
+| Wording | **"VCS host"** in the UI, docs and config, not "forge"; the old config names are still read | [0014](adr/0014-vcs-host-naming.md) |
+| Stalled fetches | **30 s** per git command by default; ssh and HTTPS give up on an unreachable or stalled host in 10-15 s | [0015](adr/0015-give-up-on-hung-fetches-sooner.md) |
+| Run history | one line for **everything mrm changes**, whichever front end made it | [0016](adr/0016-history-records-every-change.md) |
+| CI and releases | CI on **every pull request** and an **automatic release each Monday**; a major version is only ever released by hand | [0017](adr/0017-weekly-automatic-releases.md) |
+| Dependency updates | Renovate automerges once CI passes, except **major updates, which are merged by hand** | [0019](adr/0019-renovate-majors-by-hand.md) |
+| Opening the web UI | **`mrm --web`**; the `mrm web` command is removed | [0020](adr/0020-web-flag-replaces-web-command.md) |
+| Release checks | run first in a job with **no write access** to the repository; the release job builds only the commit that passed | [0021](adr/0021-release-checks-without-write-access.md) |
 | Name | **mrm** (decided 2026-10-14) | short; an npm package of the same name exists but only matters if both are on `PATH` (considered: gitfleet, herd) |
 
 ## Status
